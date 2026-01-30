@@ -1,0 +1,12 @@
+{
+    "appTitle": "சுவையின் தருணம்",
+    "appSubtitle": "உங்கள் ஆசைகள், ஒரு தட்டில் மட்டும்",
+    "usernameLabel": "பயனர் பெயர்",
+    "usernameHint": "உதா: foodlover_99",
+    "passwordLabel": "கடவுச்சொல்",
+    "passwordHint": "••••••••",
+    "signIn": "உள்நுழை  →",
+    "forgotPassword": "கடவுச்சொல்லை மறந்துவிட்டீர்களா?",
+    "noAccount": "கணக்கு இல்லையா? ",
+    "signUp": "பதிவு செய்"
+}

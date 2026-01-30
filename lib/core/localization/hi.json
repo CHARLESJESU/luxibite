@@ -1,0 +1,12 @@
+{
+    "appTitle": "स्वाद का पल",
+    "appSubtitle": "आपकी इच्छाएं, बस एक टैप दूर",
+    "usernameLabel": "उपयोगकर्ता नाम",
+    "usernameHint": "जैसे: foodlover_99",
+    "passwordLabel": "पासवर्ड",
+    "passwordHint": "••••••••",
+    "signIn": "साइन इन  →",
+    "forgotPassword": "पासवर्ड भूल गए?",
+    "noAccount": "कोई खाता नहीं है? ",
+    "signUp": "साइन अप"
+}

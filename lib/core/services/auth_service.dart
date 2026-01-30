@@ -1,0 +1,28 @@
+import 'dart:developer';
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'api_url.dart';
+
+final authServiceProvider = Provider<AuthService>((ref) => AuthService());
+
+class AuthService {
+  final Dio _dio = Dio();
+
+  Future<Response> loginUser({
+    required String useremail,
+    required String userpassword,
+  }) async {
+    try {
+      final response = await _dio.post(
+        ApiUrl.loginUrl,
+        data: {"useremail": useremail, "userpassword": userpassword},
+      );
+
+      log('Login API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      log('Login API Error: $e');
+      rethrow;
+    }
+  }
+}

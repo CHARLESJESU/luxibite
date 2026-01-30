@@ -1,0 +1,11 @@
+# Build configuration for flutter_gen
+targets:
+  $default:
+    builders:
+      flutter_gen_runner:
+        enabled: true
+        options:
+          # Output directory for generated files
+          output: lib/gen/
+          # Line length for generated code
+          line_length: 80

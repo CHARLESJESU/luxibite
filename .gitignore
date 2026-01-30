@@ -33,6 +33,11 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# FlutterGen generated files
+*.g.dart
+*.gen.dart
+/lib/gen/
+
 # Symbolication related
 app.*.symbols
 

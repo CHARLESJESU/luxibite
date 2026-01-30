@@ -1,0 +1,12 @@
+{
+    "appTitle": "Savor the Moment",
+    "appSubtitle": "Your Cravings, Just a Tap Away",
+    "usernameLabel": "USERNAME",
+    "usernameHint": "e.g. foodlover_99",
+    "passwordLabel": "PASSWORD",
+    "passwordHint": "••••••••",
+    "signIn": "Sign In  →",
+    "forgotPassword": "Forgot Password?",
+    "noAccount": "Don't have an account? ",
+    "signUp": "Sign Up"
+}
