@@ -41,6 +41,35 @@ class AppLocalizations {
   String get forgotPassword => _localizedStrings['forgotPassword'] ?? '';
   String get noAccount => _localizedStrings['noAccount'] ?? '';
   String get signUp => _localizedStrings['signUp'] ?? '';
+  String get signUpTitle => _localizedStrings['signUpTitle'] ?? '';
+  String get signUpSubtitle => _localizedStrings['signUpSubtitle'] ?? '';
+  String get fullNameLabel => _localizedStrings['fullNameLabel'] ?? '';
+  String get fullNameHint => _localizedStrings['fullNameHint'] ?? '';
+  String get contactNumberLabel =>
+      _localizedStrings['contactNumberLabel'] ?? '';
+  String get contactNumberHint => _localizedStrings['contactNumberHint'] ?? '';
+  String get addressLabel => _localizedStrings['addressLabel'] ?? '';
+  String get addressHint => _localizedStrings['addressHint'] ?? '';
+  String get createPasswordLabel =>
+      _localizedStrings['createPasswordLabel'] ?? '';
+  String get confirmPasswordLabel =>
+      _localizedStrings['confirmPasswordLabel'] ?? '';
+  String get confirmPasswordHint =>
+      _localizedStrings['confirmPasswordHint'] ?? '';
+  String get passwordsDoNotMatch =>
+      _localizedStrings['passwordsDoNotMatch'] ?? '';
+  String get alreadyHaveAccount =>
+      _localizedStrings['alreadyHaveAccount'] ?? '';
+  String get login => _localizedStrings['login'] ?? '';
+  String get forgotPasswordTitle =>
+      _localizedStrings['forgotPasswordTitle'] ?? '';
+  String get forgotPasswordSubtitle =>
+      _localizedStrings['forgotPasswordSubtitle'] ?? '';
+  String get emailOrUsernameLabel =>
+      _localizedStrings['emailOrUsernameLabel'] ?? '';
+  String get emailOrUsernameHint =>
+      _localizedStrings['emailOrUsernameHint'] ?? '';
+  String get sendResetLink => _localizedStrings['sendResetLink'] ?? '';
 
   // Generic getter
   String translate(String key) {
