@@ -23,4 +23,19 @@ class AuthService {
       rethrow;
     }
   }
+
+  Future<Response> signupUser({required Map<String, dynamic> data}) async {
+    try {
+      final response = await _dio.post(ApiUrl.signupurl, data: data);
+
+      log('Signup API Response: ${response.data}');
+      return response;
+    } on DioException catch (e) {
+      log('Signup API Error: ${e.response?.data}');
+      rethrow;
+    } catch (e) {
+      log('Signup API Error: $e');
+      rethrow;
+    }
+  }
 }

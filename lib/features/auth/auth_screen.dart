@@ -1,20 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/styles/app_theme.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/providers/locale_provider.dart';
+import '../../core/styles/app_theme.dart';
+import '../../core/styles/toastification.dart';
+import 'auth_controller.dart';
+import 'auth_state.dart';
 
-class AuthScreen extends ConsumerWidget {
+class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends ConsumerState<AuthScreen> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _handleLogin() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+
+    if (email.isEmpty || password.isEmpty) {
+      AppToast.failure(context, 'Please enter email and password');
+      return;
+    }
+
+    await ref.read(authControllerProvider.notifier).login(email, password);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final currentThemeMode = ref.watch(themeProvider);
     final localizations = AppLocalizations.of(context)!;
+    final authState = ref.watch(authControllerProvider);
+
+    // Listen for auth state changes
+    ref.listen<AuthState>(authControllerProvider, (previous, next) {
+      if (next is AuthSuccess) {
+        AppToast.success(context, localizations.loginSuccessMessage);
+        context.go('/home');
+      } else if (next is AuthFailure) {
+        AppToast.failure(context, next.message);
+      }
+    });
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -61,12 +103,17 @@ class AuthScreen extends ConsumerWidget {
                         SizedBox(height: 2.h),
                         Text(
                           localizations.appTitle,
-                          style: textTheme.headlineMedium,
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         SizedBox(height: 1.5.h),
                         Text(
                           localizations.appSubtitle,
-                          style: textTheme.titleMedium,
+                          style: textTheme.titleMedium?.copyWith(
+                            color: Colors.white70,
+                          ),
                         ),
                       ],
                     ),
@@ -87,16 +134,24 @@ class AuthScreen extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: theme.cardColor,
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: theme.brightness == Brightness.dark
+                                  ? Colors.white12
+                                  : Colors.black12,
+                            ),
                           ),
                           child: TextField(
+                            controller: _emailController,
                             style: textTheme.bodyLarge,
                             decoration: InputDecoration(
                               prefixIcon: Icon(
-                                Icons.person,
-                                color: textTheme.bodyMedium?.color,
+                                Icons.person_outline,
+                                color: theme.brightness == Brightness.dark
+                                    ? Colors.white38
+                                    : Colors.black38,
                               ),
                               hintText: localizations.usernameHint,
-                              hintStyle: textTheme.bodyMedium,
+                              hintStyle: const TextStyle(color: Colors.grey),
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.symmetric(
                                 vertical: 2.h,
@@ -119,7 +174,7 @@ class AuthScreen extends ConsumerWidget {
                           style: textTheme.labelLarge,
                         ),
                         SizedBox(height: 1.h),
-                        _PasswordField(),
+                        _PasswordField(controller: _passwordController),
                       ],
                     ),
                   ),
@@ -139,26 +194,33 @@ class AuthScreen extends ConsumerWidget {
                           elevation: 8,
                           shadowColor: AppColors.primary.withOpacity(0.3),
                         ),
-                        onPressed: () {},
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              localizations.signIn,
-                              style: textTheme.headlineMedium?.copyWith(
-                                fontSize: 14.sp,
-                                color: AppColors.white,
+                        onPressed: authState is AuthLoading
+                            ? null
+                            : _handleLogin,
+                        child: authState is AuthLoading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    localizations.signIn,
+                                    style: textTheme.headlineMedium?.copyWith(
+                                      fontSize: 14.sp,
+                                      color: AppColors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ),
                   SizedBox(height: 2.h),
                   // Forgot Password
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () => context.push('/forgot-password'),
                     child: Text(
                       localizations.forgotPassword,
                       style: textTheme.bodyMedium?.copyWith(
@@ -177,7 +239,7 @@ class AuthScreen extends ConsumerWidget {
                         style: textTheme.bodyMedium,
                       ),
                       GestureDetector(
-                        onTap: () {},
+                        onTap: () => context.push('/signup'),
                         child: Text(
                           localizations.signUp,
                           style: textTheme.bodyMedium?.copyWith(
@@ -245,6 +307,9 @@ class AuthScreen extends ConsumerWidget {
 }
 
 class _PasswordField extends ConsumerStatefulWidget {
+  final TextEditingController controller;
+  const _PasswordField({required this.controller});
+
   @override
   ConsumerState<_PasswordField> createState() => _PasswordFieldState();
 }
@@ -262,16 +327,29 @@ class _PasswordFieldState extends ConsumerState<_PasswordField> {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: theme.brightness == Brightness.dark
+              ? Colors.white12
+              : Colors.black12,
+        ),
       ),
       child: TextField(
+        controller: widget.controller,
         obscureText: _obscure,
         style: textTheme.bodyLarge,
         decoration: InputDecoration(
-          prefixIcon: Icon(Icons.lock, color: textTheme.bodyMedium?.color),
+          prefixIcon: Icon(
+            Icons.lock_outline,
+            color: theme.brightness == Brightness.dark
+                ? Colors.white38
+                : Colors.black38,
+          ),
           suffixIcon: IconButton(
             icon: Icon(
               _obscure ? Icons.visibility_off : Icons.visibility,
-              color: textTheme.bodyMedium?.color,
+              color: theme.brightness == Brightness.dark
+                  ? Colors.white38
+                  : Colors.black38,
             ),
             onPressed: () {
               setState(() {
@@ -280,7 +358,7 @@ class _PasswordFieldState extends ConsumerState<_PasswordField> {
             },
           ),
           hintText: localizations.passwordHint,
-          hintStyle: textTheme.bodyMedium,
+          hintStyle: const TextStyle(color: Colors.grey),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(vertical: 2.h),
         ),

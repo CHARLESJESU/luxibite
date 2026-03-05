@@ -41,6 +41,88 @@ class AppLocalizations {
   String get forgotPassword => _localizedStrings['forgotPassword'] ?? '';
   String get noAccount => _localizedStrings['noAccount'] ?? '';
   String get signUp => _localizedStrings['signUp'] ?? '';
+  String get signUpTitle => _localizedStrings['signUpTitle'] ?? '';
+  String get signUpSubtitle => _localizedStrings['signUpSubtitle'] ?? '';
+  String get fullNameLabel => _localizedStrings['fullNameLabel'] ?? '';
+  String get fullNameHint => _localizedStrings['fullNameHint'] ?? '';
+  String get contactNumberLabel =>
+      _localizedStrings['contactNumberLabel'] ?? '';
+  String get contactNumberHint => _localizedStrings['contactNumberHint'] ?? '';
+  String get addressLabel => _localizedStrings['addressLabel'] ?? '';
+  String get addressHint => _localizedStrings['addressHint'] ?? '';
+  String get createPasswordLabel =>
+      _localizedStrings['createPasswordLabel'] ?? '';
+  String get confirmPasswordLabel =>
+      _localizedStrings['confirmPasswordLabel'] ?? '';
+  String get confirmPasswordHint =>
+      _localizedStrings['confirmPasswordHint'] ?? '';
+  String get passwordsDoNotMatch =>
+      _localizedStrings['passwordsDoNotMatch'] ?? '';
+  String get alreadyHaveAccount =>
+      _localizedStrings['alreadyHaveAccount'] ?? '';
+  String get login => _localizedStrings['login'] ?? '';
+  String get forgotPasswordTitle =>
+      _localizedStrings['forgotPasswordTitle'] ?? '';
+  String get forgotPasswordSubtitle =>
+      _localizedStrings['forgotPasswordSubtitle'] ?? '';
+  String get emailOrUsernameLabel =>
+      _localizedStrings['emailOrUsernameLabel'] ?? '';
+  String get emailOrUsernameHint =>
+      _localizedStrings['emailOrUsernameHint'] ?? '';
+  String get sendResetLink => _localizedStrings['sendResetLink'] ?? '';
+
+  String get backToLogin => _localizedStrings['backToLogin'] ?? '';
+
+  // Home Screen
+  String get homeSearchHint => _localizedStrings['homeSearchHint'] ?? '';
+  String get homeBannerTitle => _localizedStrings['homeBannerTitle'] ?? '';
+  String get homeBannerSubtitle =>
+      _localizedStrings['homeBannerSubtitle'] ?? '';
+  String get homeCategories => _localizedStrings['homeCategories'] ?? '';
+  String get homePopularDishes => _localizedStrings['homePopularDishes'] ?? '';
+  String get homeSeeAll => _localizedStrings['homeSeeAll'] ?? '';
+  String get homeCatBurger => _localizedStrings['homeCatBurger'] ?? '';
+  String get homeCatPizza => _localizedStrings['homeCatPizza'] ?? '';
+  String get homeCatDrink => _localizedStrings['homeCatDrink'] ?? '';
+  String get homeCatSushi => _localizedStrings['homeCatSushi'] ?? '';
+  String get homeCatPasta => _localizedStrings['homeCatPasta'] ?? '';
+  String get homeDish1Name => _localizedStrings['homeDish1Name'] ?? '';
+  String get homeDish1Category => _localizedStrings['homeDish1Category'] ?? '';
+  String get homeDish2Name => _localizedStrings['homeDish2Name'] ?? '';
+  String get homeDish2Category => _localizedStrings['homeDish2Category'] ?? '';
+  String get homeDish3Name => _localizedStrings['homeDish3Name'] ?? '';
+  String get homeDish3Category => _localizedStrings['homeDish3Category'] ?? '';
+  String get homeProfile => _localizedStrings['homeProfile'] ?? '';
+  String get homeSettings => _localizedStrings['homeSettings'] ?? '';
+  String get homeLogout => _localizedStrings['homeLogout'] ?? '';
+  String get splashLoading => _localizedStrings['splashLoading'] ?? '';
+  String get homeConfirmLogoutTitle =>
+      _localizedStrings['homeConfirmLogoutTitle'] ?? '';
+  String get homeConfirmLogoutMessage =>
+      _localizedStrings['homeConfirmLogoutMessage'] ?? '';
+  String get homeCancel => _localizedStrings['homeCancel'] ?? '';
+  String get loginSuccessMessage =>
+      _localizedStrings['loginSuccessMessage'] ?? '';
+
+  // Settings Screen
+  String get settingsTitle => _localizedStrings['settingsTitle'] ?? '';
+  String get settingsTheme => _localizedStrings['settingsTheme'] ?? '';
+  String get settingsLanguage => _localizedStrings['settingsLanguage'] ?? '';
+  String get settingsLocalStorage =>
+      _localizedStrings['settingsLocalStorage'] ?? '';
+  String get settingsAbout => _localizedStrings['settingsAbout'] ?? '';
+  String get settingsPrivacy => _localizedStrings['settingsPrivacy'] ?? '';
+  String get settingsTerms => _localizedStrings['settingsTerms'] ?? '';
+  String get themeLight => _localizedStrings['themeLight'] ?? '';
+  String get themeDark => _localizedStrings['themeDark'] ?? '';
+  String get themeSystem => _localizedStrings['themeSystem'] ?? '';
+  String get languageEnglish => _localizedStrings['languageEnglish'] ?? '';
+  String get languageHindi => _localizedStrings['languageHindi'] ?? '';
+  String get languageTamil => _localizedStrings['languageTamil'] ?? '';
+  String get localStorageTitle => _localizedStrings['localStorageTitle'] ?? '';
+  String get localStorageEmpty => _localizedStrings['localStorageEmpty'] ?? '';
+  String get localStorageData => _localizedStrings['localStorageData'] ?? '';
+  String get close => _localizedStrings['close'] ?? '';
 
   // Generic getter
   String translate(String key) {
