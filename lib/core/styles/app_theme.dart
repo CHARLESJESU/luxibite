@@ -16,6 +16,10 @@ class ThemeNotifier extends Notifier<ThemeMode> {
   void toggleTheme() {
     state = state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
   }
+
+  void setThemeMode(ThemeMode themeMode) {
+    state = themeMode;
+  }
 }
 
 class AppTheme {

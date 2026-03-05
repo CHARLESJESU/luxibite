@@ -22,4 +22,13 @@ class AuthRepository {
       rethrow;
     }
   }
+
+  Future<dynamic> signup(Map<String, dynamic> data) async {
+    try {
+      final response = await _authService.signupUser(data: data);
+      return response.data;
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

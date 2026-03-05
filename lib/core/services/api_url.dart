@@ -3,4 +3,5 @@ class ApiUrl {
 
   static const String baseUrl = 'https://myfuture-dotnet.fly.dev';
   static const String loginUrl = '$baseUrl/api/Myfuture/login';
+  static const String signupurl = '$baseUrl/api/Myfuture/signup';
 }
