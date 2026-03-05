@@ -38,4 +38,49 @@ class AuthService {
       rethrow;
     }
   }
+
+  Future<Response> forgotPassword({required String email}) async {
+    try {
+      final payload = {"email": email};
+      final response = await _dio.post(ApiUrl.forgotPasswordUrl, data: payload);
+
+      log('Forgot Password API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      log('Forgot Password API Error: $e');
+      rethrow;
+    }
+  }
+
+  Future<Response> verifyOtp({
+    required String email,
+    required String otp,
+  }) async {
+    try {
+      final payload = {"email": email, "otp": otp};
+      final response = await _dio.post(ApiUrl.verifyOtpUrl, data: payload);
+
+      log('Verify OTP API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      log('Verify OTP API Error: $e');
+      rethrow;
+    }
+  }
+
+  Future<Response> resetPassword({
+    required String email,
+    required String newPassword,
+  }) async {
+    try {
+      final payload = {"email": email, "newPassword": newPassword};
+      final response = await _dio.post(ApiUrl.resetPasswordUrl, data: payload);
+
+      log('Reset Password API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      log('Reset Password API Error: $e');
+      rethrow;
+    }
+  }
 }
