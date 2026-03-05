@@ -136,7 +136,7 @@ class SettingsScreen extends ConsumerWidget {
                 Icons.info_outline,
                 () {
                   // TODO: Navigate to about page
-                  AppToast.info(context, 'About page coming soon!');
+                  AppToast.info(context, l10n.aboutPageComingSoon);
                 },
               ),
 
@@ -149,7 +149,7 @@ class SettingsScreen extends ConsumerWidget {
                 Icons.privacy_tip_outlined,
                 () {
                   // TODO: Open privacy policy
-                  AppToast.info(context, 'Privacy policy coming soon!');
+                  AppToast.info(context, l10n.privacyPolicyComingSoon);
                 },
               ),
 
@@ -162,7 +162,7 @@ class SettingsScreen extends ConsumerWidget {
                 Icons.article_outlined,
                 () {
                   // TODO: Open terms & conditions
-                  AppToast.info(context, 'Terms & conditions coming soon!');
+                  AppToast.info(context, l10n.termsConditionsComingSoon);
                 },
               ),
 
