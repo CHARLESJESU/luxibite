@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/providers/locale_provider.dart';
 import '../../core/styles/app_theme.dart';
+import '../../core/styles/toastification.dart';
 import 'auth_controller.dart';
 import 'auth_state.dart';
 
@@ -71,9 +72,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   void _handleSignUp() async {
     if (!_passwordsMatch || _passwordController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Passwords do not match or are empty')),
-      );
+      AppToast.failure(context, 'Passwords do not match or are empty');
       return;
     }
 
@@ -117,16 +116,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     // Listen for auth state changes
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next is AuthSuccess) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Verification successful! Account created.'),
-          ),
-        );
-        context.go('/'); // Go back to login
+        AppToast.success(context, 'Verification successful! Account created.');
+        context.go('/auth'); // Go back to login
       } else if (next is AuthFailure) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(next.message)));
+        AppToast.failure(context, next.message);
       }
     });
 
@@ -136,29 +129,34 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         child: Stack(
           children: [
             SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 6.w),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(height: 1.h),
-                  IconButton(
-                    icon: Icon(
-                      Icons.arrow_back_ios,
-                      color: theme.brightness == Brightness.dark
-                          ? Colors.white
-                          : Colors.black,
+                  // Top orange curve header — matching auth_screen.dart style
+                  Container(
+                    width: double.infinity,
+                    height: 35.h,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [AppColors.primary, AppColors.primaryDark],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.elliptical(300, 80),
+                        bottomRight: Radius.elliptical(300, 80),
+                      ),
                     ),
-                    onPressed: () => context.pop(),
-                  ),
-                  Center(
                     child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        SizedBox(height: 3.h),
                         Container(
-                          width: 22.w,
-                          height: 22.w,
+                          width: 18.w,
+                          height: 18.w,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF332014),
-                            shape: BoxShape.circle,
+                            color: theme.cardColor,
+                            borderRadius: BorderRadius.circular(24),
                           ),
                           child: Center(
                             child: Icon(
@@ -171,165 +169,202 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         SizedBox(height: 2.h),
                         Text(
                           l10n.signUpTitle,
-                          style: textTheme.headlineSmall?.copyWith(
+                          style: textTheme.headlineMedium?.copyWith(
+                            color: Colors.white,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 1.h),
+                        SizedBox(height: 1.5.h),
                         Text(
                           l10n.signUpSubtitle,
                           textAlign: TextAlign.center,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: theme.brightness == Brightness.dark
-                                ? Colors.white60
-                                : Colors.black54,
+                          style: textTheme.titleMedium?.copyWith(
+                            color: Colors.white70,
                           ),
                         ),
                       ],
                     ),
                   ),
                   SizedBox(height: 4.h),
-                  _buildFieldLabel(l10n.fullNameLabel, theme),
-                  _buildTextField(
-                    l10n.fullNameHint,
-                    Icons.person_outline,
-                    theme,
-                    _fullNameController,
-                  ),
-                  SizedBox(height: 2.h),
-                  _buildFieldLabel(l10n.contactNumberLabel, theme),
-                  _buildTextField(
-                    l10n.contactNumberHint,
-                    Icons.phone_outlined,
-                    theme,
-                    _contactController,
-                  ),
-                  SizedBox(height: 2.h),
-                  _buildFieldLabel(l10n.addressLabel, theme),
-                  _buildTextField(
-                    l10n.addressHint,
-                    Icons.location_on_outlined,
-                    theme,
-                    _addressController,
-                  ),
-                  SizedBox(height: 2.h),
-                  _buildFieldLabel(l10n.usernameLabel, theme),
-                  _buildTextField(
-                    l10n.usernameHint,
-                    Icons.alternate_email,
-                    theme,
-                    _usernameController,
-                  ),
-                  SizedBox(height: 2.h),
-                  _buildFieldLabel(l10n.createPasswordLabel, theme),
-                  _buildPasswordField(
-                    '••••••••',
-                    _obscurePassword,
-                    () => setState(() => _obscurePassword = !_obscurePassword),
-                    controller: _passwordController,
-                    theme: theme,
-                  ),
-                  if (_passwordController.text.isNotEmpty) ...[
-                    SizedBox(height: 1.h),
-                    _buildPasswordStrengthIndicator(
-                      _passwordStrength,
-                      _strengthText,
-                      _strengthColor,
-                    ),
-                  ],
-                  SizedBox(height: 2.h),
-                  _buildFieldLabel(l10n.confirmPasswordLabel, theme),
-                  _buildPasswordField(
-                    l10n.confirmPasswordHint,
-                    _obscureConfirmPassword,
-                    () => setState(
-                      () => _obscureConfirmPassword = !_obscureConfirmPassword,
-                    ),
-                    controller: _confirmPasswordController,
-                    isError:
-                        !_passwordsMatch &&
-                        _confirmPasswordController.text.isNotEmpty,
-                    theme: theme,
-                  ),
-                  if (!_passwordsMatch &&
-                      _confirmPasswordController.text.isNotEmpty)
-                    Padding(
-                      padding: EdgeInsets.only(top: 0.5.h, left: 1.w),
-                      child: Text(
-                        l10n.passwordsDoNotMatch,
-                        style: TextStyle(
-                          color: Colors.red[400],
-                          fontSize: 10.sp,
+                  // Form fields
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 6.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.fullNameLabel, style: textTheme.labelLarge),
+                        SizedBox(height: 1.h),
+                        _buildTextField(
+                          l10n.fullNameHint,
+                          Icons.person_outline,
+                          theme,
+                          textTheme,
+                          _fullNameController,
                         ),
-                      ),
-                    ),
-                  SizedBox(height: 4.h),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 7.h,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                        SizedBox(height: 2.h),
+                        Text(
+                          l10n.contactNumberLabel,
+                          style: textTheme.labelLarge,
                         ),
-                      ),
-                      onPressed: authState is AuthLoading
-                          ? null
-                          : _handleSignUp,
-                      child: authState is AuthLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : Text(
-                              l10n.signUp,
+                        SizedBox(height: 1.h),
+                        _buildTextField(
+                          l10n.contactNumberHint,
+                          Icons.phone_outlined,
+                          theme,
+                          textTheme,
+                          _contactController,
+                          keyboardType: TextInputType.phone,
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(l10n.addressLabel, style: textTheme.labelLarge),
+                        SizedBox(height: 1.h),
+                        _buildTextField(
+                          l10n.addressHint,
+                          Icons.location_on_outlined,
+                          theme,
+                          textTheme,
+                          _addressController,
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(l10n.usernameLabel, style: textTheme.labelLarge),
+                        SizedBox(height: 1.h),
+                        _buildTextField(
+                          l10n.usernameHint,
+                          Icons.alternate_email,
+                          theme,
+                          textTheme,
+                          _usernameController,
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          l10n.createPasswordLabel,
+                          style: textTheme.labelLarge,
+                        ),
+                        SizedBox(height: 1.h),
+                        _buildPasswordField(
+                          '••••••••',
+                          _obscurePassword,
+                          () => setState(
+                            () => _obscurePassword = !_obscurePassword,
+                          ),
+                          controller: _passwordController,
+                          theme: theme,
+                          textTheme: textTheme,
+                        ),
+                        if (_passwordController.text.isNotEmpty) ...[
+                          SizedBox(height: 1.h),
+                          _buildPasswordStrengthIndicator(
+                            _passwordStrength,
+                            _strengthText,
+                            _strengthColor,
+                          ),
+                        ],
+                        SizedBox(height: 2.h),
+                        Text(
+                          l10n.confirmPasswordLabel,
+                          style: textTheme.labelLarge,
+                        ),
+                        SizedBox(height: 1.h),
+                        _buildPasswordField(
+                          l10n.confirmPasswordHint,
+                          _obscureConfirmPassword,
+                          () => setState(
+                            () => _obscureConfirmPassword =
+                                !_obscureConfirmPassword,
+                          ),
+                          controller: _confirmPasswordController,
+                          isError:
+                              !_passwordsMatch &&
+                              _confirmPasswordController.text.isNotEmpty,
+                          theme: theme,
+                          textTheme: textTheme,
+                        ),
+                        if (!_passwordsMatch &&
+                            _confirmPasswordController.text.isNotEmpty)
+                          Padding(
+                            padding: EdgeInsets.only(top: 0.5.h, left: 1.w),
+                            child: Text(
+                              l10n.passwordsDoNotMatch,
                               style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                                color: Colors.red[400],
+                                fontSize: 10.sp,
                               ),
                             ),
-                    ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        l10n.alreadyHaveAccount,
-                        style: TextStyle(
-                          color: theme.brightness == Brightness.dark
-                              ? Colors.white70
-                              : Colors.black54,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => context.pop(),
-                        child: Text(
-                          l10n.login,
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
+                          ),
+                        SizedBox(height: 3.h),
+                        // Sign Up button
+                        SizedBox(
+                          width: double.infinity,
+                          height: 7.h,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(32),
+                              ),
+                              elevation: 8,
+                              shadowColor: AppColors.primary.withOpacity(0.3),
+                            ),
+                            onPressed: authState is AuthLoading
+                                ? null
+                                : _handleSignUp,
+                            child: authState is AuthLoading
+                                ? const CircularProgressIndicator(
+                                    color: Colors.white,
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        l10n.signUp,
+                                        style: textTheme.headlineMedium
+                                            ?.copyWith(
+                                              fontSize: 14.sp,
+                                              color: AppColors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                      ),
+                                    ],
+                                  ),
                           ),
                         ),
-                      ),
-                    ],
+                        SizedBox(height: 2.h),
+                        // Already have account row
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              l10n.alreadyHaveAccount,
+                              style: textTheme.bodyMedium,
+                            ),
+                            GestureDetector(
+                              onTap: () => context.pop(),
+                              child: Text(
+                                l10n.login,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: AppColors.accent,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 4.h),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: 4.h),
                 ],
               ),
             ),
-            // Controls (Theme & Language)
+            // Controls (Theme & Language) — white icons on gradient, matching auth_screen.dart
             Positioned(
               top: 2.h,
               right: 4.w,
               child: Row(
                 children: [
                   PopupMenuButton<Locale>(
-                    icon: Icon(
-                      Icons.language,
-                      color: theme.brightness == Brightness.dark
-                          ? Colors.white
-                          : Colors.black,
-                    ),
+                    icon: const Icon(Icons.language, color: Colors.white),
+                    tooltip: 'Change Language',
                     onSelected: (Locale locale) {
                       ref.read(localeProvider.notifier).setLocale(locale);
                     },
@@ -340,14 +375,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       ),
                       const PopupMenuItem(
                         value: Locale('hi'),
-                        child: Text('Hindi'),
+                        child: Text('Hindi (हिंदी)'),
                       ),
                       const PopupMenuItem(
                         value: Locale('ta'),
-                        child: Text('Tamil'),
+                        child: Text('Tamil (தமிழ்)'),
                       ),
                     ],
                   ),
+                  SizedBox(width: 2.w),
                   IconButton(
                     onPressed: () {
                       ref.read(themeProvider.notifier).toggleTheme();
@@ -356,27 +392,23 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       currentThemeMode == ThemeMode.dark
                           ? Icons.light_mode
                           : Icons.dark_mode,
-                      color: theme.brightness == Brightness.dark
-                          ? Colors.white
-                          : Colors.black,
+                      color: Colors.white,
                     ),
+                    tooltip: 'Switch Theme',
                   ),
                 ],
               ),
             ),
+            // Back button overlaid on gradient in white
+            Positioned(
+              top: 1.h,
+              left: 2.w,
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+                onPressed: () => context.pop(),
+              ),
+            ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFieldLabel(String label, ThemeData theme) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 1.h),
-      child: Text(
-        label,
-        style: theme.textTheme.titleSmall?.copyWith(
-          fontWeight: FontWeight.w500,
         ),
       ),
     );
@@ -386,8 +418,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     String hint,
     IconData icon,
     ThemeData theme,
-    TextEditingController controller,
-  ) {
+    TextTheme textTheme,
+    TextEditingController controller, {
+    TextInputType? keyboardType,
+  }) {
     return Container(
       decoration: BoxDecoration(
         color: theme.cardColor,
@@ -400,7 +434,8 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       ),
       child: TextField(
         controller: controller,
-        style: theme.textTheme.bodyLarge,
+        keyboardType: keyboardType,
+        style: textTheme.bodyLarge,
         decoration: InputDecoration(
           prefixIcon: Icon(
             icon,
@@ -424,6 +459,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     required TextEditingController controller,
     bool isError = false,
     required ThemeData theme,
+    required TextTheme textTheme,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -444,7 +480,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       child: TextField(
         controller: controller,
         obscureText: obscure,
-        style: theme.textTheme.bodyLarge,
+        style: textTheme.bodyLarge,
         decoration: InputDecoration(
           prefixIcon: Icon(
             Icons.lock_outline,

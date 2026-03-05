@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/styles/logger.dart';
+import '../../core/services/storage_service.dart';
 import 'auth_repository.dart';
 import 'auth_state.dart';
 
@@ -18,7 +20,7 @@ class AuthController extends Notifier<AuthState> {
     try {
       final repository = ref.read(authRepositoryProvider);
       final data = await repository.login(email, password);
-      print('LOGIN RESPONSE DATA: $data');
+      appLogger.d('LOGIN RESPONSE DATA: $data');
 
       if (data is Map) {
         final statusCode = data['statusCode'];
@@ -41,7 +43,11 @@ class AuthController extends Notifier<AuthState> {
           return;
         }
       }
-
+      // Store user data securely after successful login
+      if (data is Map && data.containsKey('responseData')) {
+        final storageService = ref.read(storageServiceProvider);
+        await storageService.save(data['responseData']);
+      }
       state = AuthSuccess(data);
     } catch (e) {
       String errorMessage = 'An error occurred';
@@ -96,6 +102,18 @@ class AuthController extends Notifier<AuthState> {
         errorMessage = e.toString();
       }
       state = AuthFailure(errorMessage);
+    }
+  }
+
+  void logout() async {
+    try {
+      final storageService = ref.read(storageServiceProvider);
+      await storageService.delete();
+      state = AuthInitial();
+    } catch (e) {
+      appLogger.e('Error during logout: $e');
+      // Still logout even if storage clear fails
+      state = AuthInitial();
     }
   }
 }

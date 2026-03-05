@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/providers/locale_provider.dart';
 import '../../core/styles/app_theme.dart';
+import '../../core/styles/toastification.dart';
 import 'auth_controller.dart';
 import 'auth_state.dart';
 
@@ -32,9 +33,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final password = _passwordController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter email and password')),
-      );
+      AppToast.failure(context, 'Please enter email and password');
       return;
     }
 
@@ -52,11 +51,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     // Listen for auth state changes
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next is AuthSuccess) {
+        AppToast.success(context, localizations.loginSuccessMessage);
         context.go('/home');
       } else if (next is AuthFailure) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(next.message)));
+        AppToast.failure(context, next.message);
       }
     });
 
