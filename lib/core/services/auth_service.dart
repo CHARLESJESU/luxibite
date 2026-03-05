@@ -13,10 +13,8 @@ class AuthService {
     required String userpassword,
   }) async {
     try {
-      final response = await _dio.post(
-        ApiUrl.loginUrl,
-        data: {"useremail": useremail, "userpassword": userpassword},
-      );
+      final payload = {"useremail": useremail, "userpassword": userpassword};
+      final response = await _dio.post(ApiUrl.loginUrl, data: payload);
 
       log('Login API Response: ${response.data}');
       return response;
