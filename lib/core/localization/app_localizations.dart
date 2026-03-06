@@ -92,6 +92,16 @@ class AppLocalizations {
   String get homeDish2Category => _localizedStrings['homeDish2Category'] ?? '';
   String get homeDish3Name => _localizedStrings['homeDish3Name'] ?? '';
   String get homeDish3Category => _localizedStrings['homeDish3Category'] ?? '';
+  String get homeDish4Name => _localizedStrings['homeDish4Name'] ?? '';
+  String get homeDish4Category => _localizedStrings['homeDish4Category'] ?? '';
+  String get homeDish5Name => _localizedStrings['homeDish5Name'] ?? '';
+  String get homeDish5Category => _localizedStrings['homeDish5Category'] ?? '';
+  String get homeDish6Name => _localizedStrings['homeDish6Name'] ?? '';
+  String get homeDish6Category => _localizedStrings['homeDish6Category'] ?? '';
+  String get homeDish7Name => _localizedStrings['homeDish7Name'] ?? '';
+  String get homeDish7Category => _localizedStrings['homeDish7Category'] ?? '';
+  String get homeDish8Name => _localizedStrings['homeDish8Name'] ?? '';
+  String get homeDish8Category => _localizedStrings['homeDish8Category'] ?? '';
   String get homeProfile => _localizedStrings['homeProfile'] ?? '';
   String get homeSettings => _localizedStrings['homeSettings'] ?? '';
   String get homeLogout => _localizedStrings['homeLogout'] ?? '';
