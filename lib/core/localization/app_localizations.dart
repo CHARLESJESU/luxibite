@@ -133,6 +133,38 @@ class AppLocalizations {
   String get localStorageEmpty => _localizedStrings['localStorageEmpty'] ?? '';
   String get localStorageData => _localizedStrings['localStorageData'] ?? '';
   String get close => _localizedStrings['close'] ?? '';
+  String get aboutPageComingSoon =>
+      _localizedStrings['aboutPageComingSoon'] ?? '';
+  String get privacyPolicyComingSoon =>
+      _localizedStrings['privacyPolicyComingSoon'] ?? '';
+  String get termsConditionsComingSoon =>
+      _localizedStrings['termsConditionsComingSoon'] ?? '';
+
+  // OTP Screen
+  String get verifyOtpTitle => _localizedStrings['verifyOtpTitle'] ?? '';
+  String get verifyOtpSubtitle => _localizedStrings['verifyOtpSubtitle'] ?? '';
+  String get otpLabel => _localizedStrings['otpLabel'] ?? '';
+  String get otpHint => _localizedStrings['otpHint'] ?? '';
+  String get verifyOtp => _localizedStrings['verifyOtp'] ?? '';
+
+  // Reset Password Screen
+  String get resetPasswordTitle =>
+      _localizedStrings['resetPasswordTitle'] ?? '';
+  String get resetPasswordSubtitle =>
+      _localizedStrings['resetPasswordSubtitle'] ?? '';
+  String get newPasswordLabel => _localizedStrings['newPasswordLabel'] ?? '';
+  String get newPasswordHint => _localizedStrings['newPasswordHint'] ?? '';
+  String get confirmNewPasswordLabel =>
+      _localizedStrings['confirmNewPasswordLabel'] ?? '';
+  String get confirmNewPasswordHint =>
+      _localizedStrings['confirmNewPasswordHint'] ?? '';
+  String get resetPassword => _localizedStrings['resetPassword'] ?? '';
+  String get passwordResetSuccess =>
+      _localizedStrings['passwordResetSuccess'] ?? '';
+  String get otpVerificationSuccess =>
+      _localizedStrings['otpVerificationSuccess'] ?? '';
+  String get forgotPasswordSuccess =>
+      _localizedStrings['forgotPasswordSuccess'] ?? '';
 
   // Generic getter
   String translate(String key) {

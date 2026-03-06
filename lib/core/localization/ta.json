@@ -1,4 +1,4 @@
-{
+﻿{
     "appTitle": "சுவையின் தருணம்",
     "appSubtitle": "உங்கள் ஆசைகள், ஒரு தட்டில் மட்டும்",
     "usernameLabel": "மின்னஞ்சல்",
@@ -80,5 +80,23 @@
     "localStorageTitle": "சேமித்த தரவு",
     "localStorageEmpty": "சேமிப்பகத்தில் தரவு எதுவும் காணப்படவில்லை",
     "localStorageData": "உங்கள் சேமித்த தரவு:",
-    "close": "மூடு"
+    "close": "மூடு",
+    "aboutPageComingSoon": "எங்களைப் பற்றிய பக்கம் விரைவில் வரும்!",
+    "privacyPolicyComingSoon": "தனியுரிமைக் கொள்கை விரைவில் வரும்!",
+    "termsConditionsComingSoon": "விதிமுறைகள் மற்றும் நிபந்தனைகள் விரைவில் வரும்!",
+    "verifyOtpTitle": "OTP சரிபார்க்கவும்",
+    "verifyOtpSubtitle": "உங்கள் மின்னஞ்சல் முகவரிக்கு அனுப்பப்பட்ட OTP ஐ உள்ளிடவும்।",
+    "otpLabel": "OTP",
+    "otpHint": "6-இலக்க OTP ஐ உள்ளிடவும்",
+    "verifyOtp": "OTP சரிபார்க்கவும்",
+    "resetPasswordTitle": "கடவுச்சொல்லை மீட்டமைக்கவும்",
+    "resetPasswordSubtitle": "உங்கள் கணக்கிற்கான புதிய கடவுச்சொல்லை உருவாக்கவும்।",
+    "newPasswordLabel": "புதிய கடவுச்சொல்",
+    "newPasswordHint": "புதிய கடவுச்சொல்லை உள்ளிடவும்",
+    "confirmNewPasswordLabel": "புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்",
+    "confirmNewPasswordHint": "உங்கள் புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்",
+    "resetPassword": "கடவுச்சொல்லை மீட்டமைக்கவும்",
+    "passwordResetSuccess": "கடவுச்சொல் வெற்றிகரமாக மீட்டமைக்கப்பட்டது!",
+    "otpVerificationSuccess": "OTP வெற்றிகரமாக சரிபார்க்கப்பட்டது!",
+    "forgotPasswordSuccess": "உங்கள் மின்னஞ்சலுக்கு OTP அனுப்பப்பட்டது!"
 }
