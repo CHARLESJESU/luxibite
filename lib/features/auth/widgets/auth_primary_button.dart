@@ -70,7 +70,7 @@ class AuthPrimaryButton extends StatelessWidget {
                           Text(
                             text,
                             style: textTheme.headlineMedium?.copyWith(
-                              fontSize: 14.sp,
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                             ),

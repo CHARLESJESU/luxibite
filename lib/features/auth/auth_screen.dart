@@ -103,6 +103,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 child: Text(
                   localizations.forgotPassword,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 13.5.sp,
                     color: Theme.of(context).colorScheme.secondary,
                     fontWeight: FontWeight.w600,
                   ),
@@ -117,13 +118,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 children: [
                   Text(
                     localizations.noAccount,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(fontSize: 13.sp),
                   ),
                   GestureDetector(
                     onTap: () => context.push('/signup'),
                     child: Text(
                       localizations.signUp,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 13.5.sp,
                         color: Theme.of(context).colorScheme.secondary,
                         fontWeight: FontWeight.bold,
                       ),

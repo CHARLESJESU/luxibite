@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import '../features/auth/auth_screen.dart';
+import '../features/auth/admin_sign_up_screen.dart';
 import '../features/auth/sign_up_screen.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/verify_otp_screen.dart';
@@ -17,6 +18,10 @@ class AppRoutes {
       GoRoute(
         path: '/signup',
         builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: '/admin-signup',
+        builder: (context, state) => const AdminSignUpScreen(),
       ),
       GoRoute(
         path: '/forgot-password',

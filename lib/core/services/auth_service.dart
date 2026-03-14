@@ -39,6 +39,21 @@ class AuthService {
     }
   }
 
+  Future<Response> adminsignup({required Map<String, dynamic> data}) async {
+    try {
+      final response = await _dio.post(ApiUrl.adminSignupUrl, data: data);
+
+      log('Admin Signup API Response: ${response.data}');
+      return response;
+    } on DioException catch (e) {
+      log('Admin Signup API Error: ${e.response?.data}');
+      rethrow;
+    } catch (e) {
+      log('Admin Signup API Error: $e');
+      rethrow;
+    }
+  }
+
   Future<Response> forgotPassword({required String email}) async {
     try {
       final payload = {"email": email};
