@@ -185,7 +185,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    l10n.alreadyHaveAccount,
+                    l10n.alreadyHaveAccount ?? '',
                     style: Theme.of(
                       context,
                     ).textTheme.bodyMedium?.copyWith(fontSize: 13.sp),

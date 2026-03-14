@@ -56,9 +56,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       if (!mounted) return;
 
       if (userData != null && userData.isNotEmpty) {
-        // User data exists, navigate to home
-        appLogger.i('User data found, navigating to home');
-        context.go('/home');
+        final isRestaurantOwner = storageService.isRestaurantOwner(userData);
+        final targetRoute = isRestaurantOwner
+            ? '/adminbottomnav'
+            : '/bottomnav';
+
+        appLogger.i('User data found, navigating to $targetRoute');
+        context.go(targetRoute);
       } else {
         // No user data, navigate to auth
         appLogger.i('No user data found, navigating to auth');

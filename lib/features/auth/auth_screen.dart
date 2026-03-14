@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
 import '../../core/localization/app_localizations.dart';
+import '../../core/services/storage_service.dart';
 import '../../core/styles/toastification.dart';
 import 'auth_controller.dart';
 import 'auth_state.dart';
@@ -38,6 +39,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     await ref.read(authControllerProvider.notifier).login(email, password);
   }
 
+  Future<void> _navigateAfterLogin() async {
+    final storageService = ref.read(storageServiceProvider);
+    final isRestaurantOwner = await storageService
+        .isStoredUserRestaurantOwner();
+
+    if (!mounted) return;
+    context.go(isRestaurantOwner ? '/adminbottomnav' : '/bottomnav');
+  }
+
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
@@ -47,7 +57,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next is AuthSuccess) {
         AppToast.success(context, localizations.loginSuccessMessage);
-        context.go('/home');
+        _navigateAfterLogin();
       } else if (next is AuthFailure) {
         AppToast.failure(context, next.message);
       }
@@ -124,6 +134,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                   GestureDetector(
                     onTap: () => context.push('/signup'),
+                    child: Text(
+                      localizations.signUp,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 13.5.sp,
+                        color: Theme.of(context).colorScheme.secondary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 1.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Don\'t have an admin account?',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(fontSize: 13.sp),
+                  ),
+                  GestureDetector(
+                    onTap: () => context.push('/admin-signup'),
                     child: Text(
                       localizations.signUp,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(

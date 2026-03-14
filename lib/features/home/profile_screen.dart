@@ -10,10 +10,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 class ProfileScreen extends ConsumerWidget {
   final VoidCallback? onBackPressed;
 
-  const ProfileScreen({
-    Key? key,
-    this.onBackPressed,
-  }) : super(key: key);
+  const ProfileScreen({Key? key, this.onBackPressed}) : super(key: key);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,6 +32,7 @@ class ProfileScreen extends ConsumerWidget {
         title: Text(
           l10n.homeProfile,
           style: textTheme.titleLarge?.copyWith(
+            fontSize: 15.5.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -47,47 +45,45 @@ class ProfileScreen extends ConsumerWidget {
           children: [
             // ── Profile Header ──────────────────────────────
             Center(
-              child: Column(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(2.w),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primary,
-                          AppColors.primaryDark,
-                        ],
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(2.w),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            colors: [AppColors.primary, AppColors.primaryDark],
+                          ),
+                        ),
+                        child: CircleAvatar(
+                          radius: 12.w,
+                          backgroundColor: AppColors.primary.withOpacity(0.2),
+                          child: Icon(
+                            Icons.person,
+                            size: 15.w,
+                            color: AppColors.primary,
+                          ),
+                        ),
                       ),
-                    ),
-                    child: CircleAvatar(
-                      radius: 12.w,
-                      backgroundColor:
-                          AppColors.primary.withOpacity(0.2),
-                      child: Icon(
-                        Icons.person,
-                        size: 15.w,
-                        color: AppColors.primary,
+                      SizedBox(height: 2.h),
+                      Text(
+                        'Jane Doe',
+                        style: textTheme.titleLarge?.copyWith(
+                          fontSize: 15.5.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
+                      SizedBox(height: 0.5.h),
+                      Text(
+                        'jane.doe@email.com',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.muted,
+                          fontSize: 13.sp,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    'Jane Doe',
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 0.5.h),
-                  Text(
-                    'jane.doe@email.com',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.muted,
-                    ),
-                  ),
-                ],
-              ),
-            )
+                )
                 .animate()
                 .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
                 .slideY(begin: -0.2, end: 0, curve: Curves.easeOutQuad),
@@ -95,12 +91,12 @@ class ProfileScreen extends ConsumerWidget {
 
             // ── Account Section ─────────────────────────────
             Text(
-              'Account',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 12.sp,
-              ),
-            )
+                  'Account',
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13.5.sp,
+                  ),
+                )
                 .animate()
                 .fadeIn(
                   delay: 100.ms,
@@ -110,11 +106,11 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.5.h),
             _buildProfileMenuItem(
-              context,
-              Icons.person_outline,
-              'Personal Information',
-              () {},
-            )
+                  context,
+                  Icons.person_outline,
+                  'Personal Information',
+                  () {},
+                )
                 .animate()
                 .fadeIn(
                   delay: 150.ms,
@@ -124,11 +120,11 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.h),
             _buildProfileMenuItem(
-              context,
-              Icons.location_on_outlined,
-              'My Addresses',
-              () {},
-            )
+                  context,
+                  Icons.location_on_outlined,
+                  'My Addresses',
+                  () {},
+                )
                 .animate()
                 .fadeIn(
                   delay: 200.ms,
@@ -138,11 +134,11 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.h),
             _buildProfileMenuItem(
-              context,
-              Icons.credit_card_outlined,
-              'Payment Methods',
-              () {},
-            )
+                  context,
+                  Icons.credit_card_outlined,
+                  'Payment Methods',
+                  () {},
+                )
                 .animate()
                 .fadeIn(
                   delay: 250.ms,
@@ -152,11 +148,11 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.h),
             _buildProfileMenuItem(
-              context,
-              Icons.history_outlined,
-              'Order History',
-              () {},
-            )
+                  context,
+                  Icons.history_outlined,
+                  'Order History',
+                  () {},
+                )
                 .animate()
                 .fadeIn(
                   delay: 300.ms,
@@ -168,12 +164,12 @@ class ProfileScreen extends ConsumerWidget {
 
             // ── Settings Section ────────────────────────────
             Text(
-              'Settings',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 12.sp,
-              ),
-            )
+                  'Settings',
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13.5.sp,
+                  ),
+                )
                 .animate()
                 .fadeIn(
                   delay: 350.ms,
@@ -183,12 +179,12 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.5.h),
             _buildSettingsToggle(
-              context,
-              Icons.notifications_outlined,
-              'Notifications',
-              true,
-              (value) {},
-            )
+                  context,
+                  Icons.notifications_outlined,
+                  'Notifications',
+                  true,
+                  (value) {},
+                )
                 .animate()
                 .fadeIn(
                   delay: 400.ms,
@@ -209,12 +205,12 @@ class ProfileScreen extends ConsumerWidget {
 
             // ── Support & Legal Section ─────────────────────
             Text(
-              'Support & Legal',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 12.sp,
-              ),
-            )
+                  'Support & Legal',
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13.5.sp,
+                  ),
+                )
                 .animate()
                 .fadeIn(
                   delay: 500.ms,
@@ -224,11 +220,11 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.5.h),
             _buildProfileMenuItem(
-              context,
-              Icons.help_outline,
-              'Help & Support',
-              () {},
-            )
+                  context,
+                  Icons.help_outline,
+                  'Help & Support',
+                  () {},
+                )
                 .animate()
                 .fadeIn(
                   delay: 550.ms,
@@ -237,12 +233,7 @@ class ProfileScreen extends ConsumerWidget {
                 )
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.h),
-            _buildProfileMenuItem(
-              context,
-              Icons.info_outline,
-              'About',
-              () {},
-            )
+            _buildProfileMenuItem(context, Icons.info_outline, 'About', () {})
                 .animate()
                 .fadeIn(
                   delay: 600.ms,
@@ -254,26 +245,27 @@ class ProfileScreen extends ConsumerWidget {
 
             // ── Logout Button ───────────────────────────────
             SizedBox(
-              width: double.infinity,
-              height: 5.5.h,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red[400],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+                  width: double.infinity,
+                  height: 5.5.h,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red[400],
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      elevation: 4,
+                    ),
+                    onPressed: () => _handleLogout(context, ref),
+                    child: Text(
+                      l10n.homeLogout,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: AppColors.white,
+                        fontSize: 13.5.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                  elevation: 4,
-                ),
-                onPressed: () => _handleLogout(context, ref),
-                child: Text(
-                  l10n.homeLogout,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            )
+                )
                 .animate()
                 .fadeIn(
                   delay: 650.ms,
@@ -305,9 +297,7 @@ class ProfileScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: theme.cardColor,
           borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: AppColors.muted.withOpacity(0.2),
-          ),
+          border: Border.all(color: AppColors.muted.withOpacity(0.2)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -320,26 +310,19 @@ class ProfileScreen extends ConsumerWidget {
                     color: AppColors.primary.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    icon,
-                    color: AppColors.primary,
-                    size: 5.w,
-                  ),
+                  child: Icon(icon, color: AppColors.primary, size: 5.w),
                 ),
                 SizedBox(width: 3.w),
                 Text(
                   title,
                   style: textTheme.bodyLarge?.copyWith(
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
-            Icon(
-              Icons.arrow_forward_ios,
-              color: AppColors.muted,
-              size: 4.w,
-            ),
+            Icon(Icons.arrow_forward_ios, color: AppColors.muted, size: 4.w),
           ],
         ),
       ),
@@ -362,9 +345,7 @@ class ProfileScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppColors.muted.withOpacity(0.2),
-        ),
+        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -377,16 +358,13 @@ class ProfileScreen extends ConsumerWidget {
                   color: AppColors.primary.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  icon,
-                  color: AppColors.primary,
-                  size: 5.w,
-                ),
+                child: Icon(icon, color: AppColors.primary, size: 5.w),
               ),
               SizedBox(width: 3.w),
               Text(
                 title,
                 style: textTheme.bodyLarge?.copyWith(
+                  fontSize: 13.5.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -412,9 +390,7 @@ class ProfileScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppColors.muted.withOpacity(0.2),
-        ),
+        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,6 +413,7 @@ class ProfileScreen extends ConsumerWidget {
               Text(
                 'Appearance',
                 style: textTheme.bodyLarge?.copyWith(
+                  fontSize: 13.5.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -477,6 +454,7 @@ class ProfileScreen extends ConsumerWidget {
               label,
               style: textTheme.bodySmall?.copyWith(
                 color: isSelected ? AppColors.white : AppColors.muted,
+                fontSize: 11.5.sp,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -494,8 +472,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-
-
   // ── Handle Logout ────────────────────────────────────────────────────────
   void _handleLogout(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -512,11 +488,17 @@ class ProfileScreen extends ConsumerWidget {
           ),
           title: Text(
             l10n.homeConfirmLogoutTitle,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            style: textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              fontSize: 15.5.sp,
+            ),
           ),
           content: Text(
             l10n.homeConfirmLogoutMessage,
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+            style: textTheme.bodyMedium?.copyWith(
+              color: AppColors.muted,
+              fontSize: 13.sp,
+            ),
           ),
           actions: [
             TextButton(
@@ -525,6 +507,7 @@ class ProfileScreen extends ConsumerWidget {
                 l10n.homeCancel,
                 style: textTheme.bodyMedium?.copyWith(
                   color: AppColors.muted,
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -555,6 +538,7 @@ class ProfileScreen extends ConsumerWidget {
                 l10n.homeLogout,
                 style: textTheme.bodyMedium?.copyWith(
                   color: Colors.white,
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),

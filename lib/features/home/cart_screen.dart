@@ -6,7 +6,6 @@ import '../../core/localization/app_localizations.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../restaurant/menu_screen.dart';
 
-
 class CartScreen extends ConsumerStatefulWidget {
   final List<MenuItem> items;
   final VoidCallback? onBackPressed;
@@ -84,6 +83,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         title: Text(
           'Order Summary',
           style: textTheme.titleLarge?.copyWith(
+            fontSize: 15.5.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -124,34 +124,35 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
                 // ── Place Order Button ───────────────────────────
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 5.w,
-                    vertical: 2.h,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 5.5.h,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        elevation: 4,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 5.w,
+                        vertical: 2.h,
                       ),
-                      onPressed: () {
-                        _showOrderPlacedDialog(context, l10n);
-                      },
-                      child: Text(
-                        'Place Order',
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.bold,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 5.5.h,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            elevation: 4,
+                          ),
+                          onPressed: () {
+                            _showOrderPlacedDialog(context, l10n);
+                          },
+                          child: Text(
+                            'Place Order',
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: AppColors.white,
+                              fontSize: 13.5.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                )
+                    )
                     .animate()
                     .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
                     .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad),
@@ -170,18 +171,18 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 25.w,
-            height: 25.w,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.shopping_bag_outlined,
-              size: 12.w,
-              color: AppColors.primary,
-            ),
-          )
+                width: 25.w,
+                height: 25.w,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.shopping_bag_outlined,
+                  size: 12.w,
+                  color: AppColors.primary,
+                ),
+              )
               .animate(onPlay: (c) => c.repeat(reverse: true))
               .scale(
                 begin: const Offset(1, 1),
@@ -193,6 +194,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           Text(
             'Your cart is empty',
             style: textTheme.titleLarge?.copyWith(
+              fontSize: 15.5.sp,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -201,6 +203,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             'Add some items to get started',
             style: textTheme.bodyMedium?.copyWith(
               color: AppColors.muted,
+              fontSize: 13.sp,
             ),
           ),
           SizedBox(height: 4.h),
@@ -220,6 +223,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 'Continue Shopping',
                 style: textTheme.bodyLarge?.copyWith(
                   color: AppColors.white,
+                  fontSize: 13.5.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -236,101 +240,102 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final textTheme = theme.textTheme;
 
     return Container(
-      margin: EdgeInsets.only(bottom: 2.h),
-      padding: EdgeInsets.all(3.w),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppColors.muted.withOpacity(0.2),
-        ),
-      ),
-      child: Row(
-        children: [
-          // ── Item Image ──────────────────────────────────────
-          Container(
-            width: 20.w,
-            height: 20.w,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              Icons.restaurant_menu,
-              color: AppColors.primary,
-              size: 8.w,
-            ),
+          margin: EdgeInsets.only(bottom: 2.h),
+          padding: EdgeInsets.all(3.w),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: AppColors.muted.withOpacity(0.2)),
           ),
-          SizedBox(width: 3.w),
+          child: Row(
+            children: [
+              // ── Item Image ──────────────────────────────────────
+              Container(
+                width: 20.w,
+                height: 20.w,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.restaurant_menu,
+                  color: AppColors.primary,
+                  size: 8.w,
+                ),
+              ),
+              SizedBox(width: 3.w),
 
-          // ── Item Details ────────────────────────────────────
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  style: textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              // ── Item Details ────────────────────────────────────
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      style: textTheme.bodyLarge?.copyWith(
+                        fontSize: 13.5.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 0.5.h),
+                    Text(
+                      '\$${item.price.toStringAsFixed(2)}',
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: AppColors.primary,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 0.5.h),
-                Text(
-                  '\$${item.price.toStringAsFixed(2)}',
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
 
-          // ── Quantity Controls ───────────────────────────────
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.w),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    _updateItemQuantity(item, item.quantity - 1);
-                  },
-                  child: Icon(
-                    Icons.remove,
-                    color: AppColors.primary,
-                    size: 5.w,
-                  ),
+              // ── Quantity Controls ───────────────────────────────
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.w),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                SizedBox(width: 2.w),
-                Text(
-                  '${item.quantity}',
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        _updateItemQuantity(item, item.quantity - 1);
+                      },
+                      child: Icon(
+                        Icons.remove,
+                        color: AppColors.primary,
+                        size: 5.w,
+                      ),
+                    ),
+                    SizedBox(width: 2.w),
+                    Text(
+                      '${item.quantity}',
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                        fontSize: 13.sp,
+                      ),
+                    ),
+                    SizedBox(width: 2.w),
+                    GestureDetector(
+                      onTap: () {
+                        _updateItemQuantity(item, item.quantity + 1);
+                      },
+                      child: Icon(
+                        Icons.add,
+                        color: AppColors.primary,
+                        size: 5.w,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(width: 2.w),
-                GestureDetector(
-                  onTap: () {
-                    _updateItemQuantity(item, item.quantity + 1);
-                  },
-                  child: Icon(
-                    Icons.add,
-                    color: AppColors.primary,
-                    size: 5.w,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
-    )
+        )
         .animate()
         .fadeIn(duration: 400.ms, curve: Curves.easeOutQuad)
         .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad);
@@ -339,48 +344,44 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   // ── Order Summary Section ───────────────────────────────────────────────
   Widget _buildOrderSummary(BuildContext context, TextTheme textTheme) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
-      padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppColors.muted.withOpacity(0.2),
-        ),
-      ),
-      child: Column(
-        children: [
-          _buildSummaryRow(
-            textTheme,
-            'Subtotal',
-            '\$${getSubtotal().toStringAsFixed(2)}',
+          margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
+          padding: EdgeInsets.all(4.w),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: AppColors.muted.withOpacity(0.2)),
           ),
-          SizedBox(height: 1.5.h),
-          _buildSummaryRow(
-            textTheme,
-            'Delivery Fee',
-            '\$${getDeliveryFee().toStringAsFixed(2)}',
+          child: Column(
+            children: [
+              _buildSummaryRow(
+                textTheme,
+                'Subtotal',
+                '\$${getSubtotal().toStringAsFixed(2)}',
+              ),
+              SizedBox(height: 1.5.h),
+              _buildSummaryRow(
+                textTheme,
+                'Delivery Fee',
+                '\$${getDeliveryFee().toStringAsFixed(2)}',
+              ),
+              SizedBox(height: 1.5.h),
+              _buildSummaryRow(
+                textTheme,
+                'Tax (8%)',
+                '\$${getTax().toStringAsFixed(2)}',
+              ),
+              SizedBox(height: 1.5.h),
+              Divider(color: AppColors.muted.withOpacity(0.2)),
+              SizedBox(height: 1.5.h),
+              _buildSummaryRow(
+                textTheme,
+                'Total',
+                '\$${getTotal().toStringAsFixed(2)}',
+                isBold: true,
+              ),
+            ],
           ),
-          SizedBox(height: 1.5.h),
-          _buildSummaryRow(
-            textTheme,
-            'Tax (8%)',
-            '\$${getTax().toStringAsFixed(2)}',
-          ),
-          SizedBox(height: 1.5.h),
-          Divider(
-            color: AppColors.muted.withOpacity(0.2),
-          ),
-          SizedBox(height: 1.5.h),
-          _buildSummaryRow(
-            textTheme,
-            'Total',
-            '\$${getTotal().toStringAsFixed(2)}',
-            isBold: true,
-          ),
-        ],
-      ),
-    )
+        )
         .animate()
         .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
         .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad);
@@ -399,7 +400,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           label,
           style: textTheme.bodyMedium?.copyWith(
             fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-            fontSize: isBold ? 11.sp : 10.sp,
+            fontSize: isBold ? 13.5.sp : 12.5.sp,
           ),
         ),
         Text(
@@ -407,7 +408,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           style: textTheme.bodyMedium?.copyWith(
             fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
             color: isBold ? AppColors.primary : null,
-            fontSize: isBold ? 11.sp : 10.sp,
+            fontSize: isBold ? 13.5.sp : 12.5.sp,
           ),
         ),
       ],
@@ -441,18 +442,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   color: Colors.green[400],
                   size: 10.w,
                 ),
-              )
-                  .animate()
-                  .scale(
-                    begin: const Offset(0, 0),
-                    end: const Offset(1, 1),
-                    duration: 600.ms,
-                    curve: Curves.easeOutBack,
-                  ),
+              ).animate().scale(
+                begin: const Offset(0, 0),
+                end: const Offset(1, 1),
+                duration: 600.ms,
+                curve: Curves.easeOutBack,
+              ),
               SizedBox(height: 2.h),
               Text(
                 'Order Placed!',
                 style: textTheme.titleLarge?.copyWith(
+                  fontSize: 15.5.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -461,6 +461,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 'Your order will be delivered soon',
                 style: textTheme.bodyMedium?.copyWith(
                   color: AppColors.muted,
+                  fontSize: 13.sp,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -468,6 +469,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               Text(
                 'Total: \$${getTotal().toStringAsFixed(2)}',
                 style: textTheme.titleMedium?.copyWith(
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
                 ),
@@ -492,6 +494,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   'Continue',
                   style: textTheme.bodyLarge?.copyWith(
                     color: AppColors.white,
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

@@ -8,22 +8,17 @@ import '../../core/services/storage_service.dart';
 import '../auth/auth_controller.dart';
 import '../../gen/assets.gen.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'profile_screen.dart';
-import 'cart_screen.dart';
-import '../restaurant/menu_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  final VoidCallback? onProfileSelected;
+
+  const HomeScreen({Key? key, this.onProfileSelected}) : super(key: key);
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  int _selectedIndex = 0;
-  List<MenuItem> _cartItems = [];
-  bool _showCart = false;
-
   @override
   Widget build(BuildContext context) {
     final ref = this.ref;
@@ -31,36 +26,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
 
-    // Handle different screens based on _selectedIndex
-    if (_selectedIndex == 3) {
-      // Profile screen
-      return ProfileScreen(
-        onBackPressed: () => setState(() => _selectedIndex = 0),
-      );
-    }
-
-    if (_selectedIndex == 2) {
-      // Cart and Menu flow
-      if (_showCart && _cartItems.isNotEmpty) {
-        return CartScreen(
-          items: _cartItems,
-          onBackPressed: () => setState(() => _showCart = false),
-          onContinueShopping: () => setState(() => _showCart = false),
-        );
-      } else {
-        return MenuScreen(
-          onItemsSelected: (items) {
-            setState(() {
-              _cartItems = items;
-              _showCart = true;
-            });
-          },
-          onBackPressed: () => setState(() => _selectedIndex = 0),
-        );
-      }
-    }
-
-    // Default: Home screen (index 0 and 1)
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
@@ -97,6 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   Text(
                                     l10n.appSubtitle,
                                     style: textTheme.bodySmall?.copyWith(
+                                      fontSize: 12.5.sp,
                                       color: theme.brightness == Brightness.dark
                                           ? AppColors.white.withOpacity(0.7)
                                           : AppColors.textLight.withOpacity(
@@ -107,6 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   Text(
                                     l10n.appTitle,
                                     style: textTheme.titleMedium?.copyWith(
+                                      fontSize: 15.5.sp,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -151,11 +118,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ],
                         ),
                         child: TextField(
-                          style: textTheme.bodyLarge,
+                          style: textTheme.bodyLarge?.copyWith(
+                            fontSize: 13.5.sp,
+                          ),
                           decoration: InputDecoration(
                             hintText: l10n.homeSearchHint,
                             hintStyle: textTheme.bodyMedium?.copyWith(
                               color: AppColors.muted,
+                              fontSize: 13.sp,
                             ),
                             prefixIcon: Icon(
                               Icons.search,
@@ -254,6 +224,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     style: textTheme.titleLarge?.copyWith(
                                       color: AppColors.white,
                                       fontWeight: FontWeight.bold,
+                                      fontSize: 16.sp,
                                     ),
                                   ),
                                   SizedBox(height: 1.h),
@@ -261,6 +232,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     l10n.homeBannerSubtitle,
                                     style: textTheme.bodyMedium?.copyWith(
                                       color: AppColors.white.withOpacity(0.9),
+                                      fontSize: 12.5.sp,
                                     ),
                                   ),
                                 ],
@@ -440,44 +412,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
         ),
       ),
-      // ── Bottom Navigation Bar ─────────────────────────────────────────
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: theme.cardColor,
-        selectedItemColor: AppColors.primary,
-        unselectedItemColor: AppColors.muted,
-        showSelectedLabels: false,
-        showUnselectedLabels: false,
-        type: BottomNavigationBarType.fixed,
-        elevation: 12,
-        currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-            // Reset cart view when navigating away from cart screen
-            if (index != 2) {
-              _showCart = false;
-            }
-          });
-        },
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_filled, size: 7.w),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.favorite_border_rounded, size: 7.w),
-            label: 'Liked',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_bag_outlined, size: 7.w),
-            label: 'Cart',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded, size: 7.w),
-            label: 'Profile',
-          ),
-        ],
-      ),
     );
   }
 
@@ -537,12 +471,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 title: Text(
                   l10n.homeProfile,
                   style: textTheme.bodyLarge?.copyWith(
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 onTap: () {
                   Navigator.pop(context);
-                  setState(() => _selectedIndex = 3);
+                  widget.onProfileSelected?.call();
                 },
               ),
               ListTile(
@@ -561,6 +496,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 title: Text(
                   l10n.homeSettings,
                   style: textTheme.bodyLarge?.copyWith(
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -587,6 +523,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   l10n.homeLogout,
                   style: textTheme.bodyLarge?.copyWith(
                     color: Colors.red[400],
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -621,11 +558,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           title: Text(
             l10n.homeConfirmLogoutTitle,
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            style: textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              fontSize: 15.5.sp,
+            ),
           ),
           content: Text(
             l10n.homeConfirmLogoutMessage,
-            style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+            style: textTheme.bodyMedium?.copyWith(
+              color: AppColors.muted,
+              fontSize: 13.sp,
+            ),
           ),
           actions: [
             TextButton(
@@ -634,6 +577,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 l10n.homeCancel,
                 style: textTheme.bodyMedium?.copyWith(
                   color: AppColors.muted,
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -667,6 +611,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 l10n.homeLogout,
                 style: textTheme.bodyMedium?.copyWith(
                   color: Colors.white,
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -701,6 +646,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             l10n.homeSeeAll,
             style: textTheme.bodyMedium?.copyWith(
               color: AppColors.accent,
+              fontSize: 12.5.sp,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -751,6 +697,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 label,
                 style: textTheme.bodyMedium?.copyWith(
                   color: isSelected ? AppColors.white : AppColors.muted,
+                  fontSize: 12.5.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -847,7 +794,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ? AppColors.white
                           : AppColors.textLight,
                       fontWeight: FontWeight.bold,
-                      fontSize: 11.sp,
+                      fontSize: 12.5.sp,
                     ),
                   ),
                   SizedBox(height: 0.4.h),
@@ -857,7 +804,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       color: theme.brightness == Brightness.dark
                           ? AppColors.white.withOpacity(0.6)
                           : AppColors.mutedLight,
-                      fontSize: 9.sp,
+                      fontSize: 10.5.sp,
                     ),
                   ),
                   const Spacer(),
@@ -871,7 +818,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ? AppColors.white
                               : AppColors.textLight,
                           fontWeight: FontWeight.bold,
-                          fontSize: 12.sp,
+                          fontSize: 13.5.sp,
                         ),
                       ),
                       Container(

@@ -51,6 +51,28 @@ class StorageService {
     }
   }
 
+  bool isRestaurantOwner(Map<String, dynamic>? userData) {
+    if (userData == null || userData.isEmpty) return false;
+
+    final dynamic value =
+        userData['isrestaurentowner'] ??
+        userData['isrestaurantowner'] ??
+        userData['isRestaurantOwner'];
+
+    if (value is bool) return value;
+    if (value is num) return value == 1;
+    if (value is String) {
+      final normalized = value.trim().toLowerCase();
+      return normalized == 'true' || normalized == '1' || normalized == 'yes';
+    }
+    return false;
+  }
+
+  Future<bool> isStoredUserRestaurantOwner() async {
+    final userData = await get();
+    return isRestaurantOwner(userData);
+  }
+
   // Delete all stored user data
   Future<void> delete() async {
     try {

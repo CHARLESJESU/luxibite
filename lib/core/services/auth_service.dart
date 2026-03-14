@@ -14,6 +14,7 @@ class AuthService {
   }) async {
     try {
       final payload = {"useremail": useremail, "userpassword": userpassword};
+      log('Login API Request: $payload');
       final response = await _dio.post(ApiUrl.loginUrl, data: payload);
 
       log('Login API Response: ${response.data}');
@@ -26,6 +27,7 @@ class AuthService {
 
   Future<Response> signupUser({required Map<String, dynamic> data}) async {
     try {
+      log('Signup API Request: ${data}');
       final response = await _dio.post(ApiUrl.signupurl, data: data);
 
       log('Signup API Response: ${response.data}');
@@ -41,6 +43,7 @@ class AuthService {
 
   Future<Response> adminsignup({required Map<String, dynamic> data}) async {
     try {
+      log('Admin Signup API Request: ${data}');
       final response = await _dio.post(ApiUrl.adminSignupUrl, data: data);
 
       log('Admin Signup API Response: ${response.data}');

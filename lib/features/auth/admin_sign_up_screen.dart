@@ -185,7 +185,7 @@ class _AdminSignUpScreenState extends ConsumerState<AdminSignUpScreen> {
                   GestureDetector(
                     onTap: () => context.pop(),
                     child: Text(
-                      l10n.login,
+                      l10n.login ?? '',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontSize: 13.5.sp,
                         color: Theme.of(context).colorScheme.secondary,
@@ -284,7 +284,7 @@ class _AdminSignUpScreenState extends ConsumerState<AdminSignUpScreen> {
           text,
           style: TextStyle(
             color: color,
-            fontSize: 11.sp,
+            fontSize: 13.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
