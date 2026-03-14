@@ -193,7 +193,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                   GestureDetector(
                     onTap: () => context.pop(),
                     child: Text(
-                      l10n.login,
+                      l10n.login ?? '',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontSize: 13.5.sp,
                         color: Theme.of(context).colorScheme.secondary,

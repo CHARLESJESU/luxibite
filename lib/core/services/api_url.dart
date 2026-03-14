@@ -9,4 +9,5 @@ class ApiUrl {
       '$baseUrl/api/Myfuture/forgotpassword';
   static const String verifyOtpUrl = '$baseUrl/api/Myfuture/verify-otp';
   static const String resetPasswordUrl = '$baseUrl/api/Myfuture/reset-password';
+   static const String foodmenuUrl = '$baseUrl/api/Myfuture/R03/foodmenu';
 }
