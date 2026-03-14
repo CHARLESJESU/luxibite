@@ -8,16 +8,59 @@ import '../../core/services/storage_service.dart';
 import '../auth/auth_controller.dart';
 import '../../gen/assets.gen.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'profile_screen.dart';
+import 'cart_screen.dart';
+import '../restaurant/menu_screen.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _selectedIndex = 0;
+  List<MenuItem> _cartItems = [];
+  bool _showCart = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
 
+    // Handle different screens based on _selectedIndex
+    if (_selectedIndex == 3) {
+      // Profile screen
+      return ProfileScreen(
+        onBackPressed: () => setState(() => _selectedIndex = 0),
+      );
+    }
+
+    if (_selectedIndex == 2) {
+      // Cart and Menu flow
+      if (_showCart && _cartItems.isNotEmpty) {
+        return CartScreen(
+          items: _cartItems,
+          onBackPressed: () => setState(() => _showCart = false),
+          onContinueShopping: () => setState(() => _showCart = false),
+        );
+      } else {
+        return MenuScreen(
+          onItemsSelected: (items) {
+            setState(() {
+              _cartItems = items;
+              _showCart = true;
+            });
+          },
+          onBackPressed: () => setState(() => _selectedIndex = 0),
+        );
+      }
+    }
+
+    // Default: Home screen (index 0 and 1)
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
@@ -406,6 +449,16 @@ class HomeScreen extends ConsumerWidget {
         showUnselectedLabels: false,
         type: BottomNavigationBarType.fixed,
         elevation: 12,
+        currentIndex: _selectedIndex,
+        onTap: (index) {
+          setState(() {
+            _selectedIndex = index;
+            // Reset cart view when navigating away from cart screen
+            if (index != 2) {
+              _showCart = false;
+            }
+          });
+        },
         items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_filled, size: 7.w),
@@ -489,7 +542,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 onTap: () {
                   Navigator.pop(context);
-                  // TODO: Navigate to profile screen
+                  setState(() => _selectedIndex = 3);
                 },
               ),
               ListTile(
