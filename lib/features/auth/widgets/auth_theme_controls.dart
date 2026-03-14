@@ -109,7 +109,7 @@ class _LanguageButton extends StatelessWidget {
           text,
           style: TextStyle(
             color: Colors.white,
-            fontSize: 8.sp,
+            fontSize: 10.sp,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),

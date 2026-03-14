@@ -186,13 +186,16 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 children: [
                   Text(
                     l10n.alreadyHaveAccount,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(fontSize: 13.sp),
                   ),
                   GestureDetector(
                     onTap: () => context.pop(),
                     child: Text(
                       l10n.login,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 13.5.sp,
                         color: Theme.of(context).colorScheme.secondary,
                         fontWeight: FontWeight.bold,
                       ),
@@ -250,7 +253,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             padding: EdgeInsets.only(top: 0.5.h, left: 1.w),
             child: Text(
               l10n.passwordsDoNotMatch,
-              style: TextStyle(color: Colors.red[400], fontSize: 10.sp),
+              style: TextStyle(color: Colors.red[400], fontSize: 12.sp),
             ),
           ),
       ],
@@ -290,7 +293,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           text,
           style: TextStyle(
             color: color,
-            fontSize: 9.sp,
+            fontSize: 11.sp,
             fontWeight: FontWeight.bold,
           ),
         ),

@@ -32,7 +32,10 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.label, style: textTheme.labelLarge),
+          Text(
+            widget.label,
+            style: textTheme.labelLarge?.copyWith(fontSize: 13.5.sp),
+          ),
           SizedBox(height: 1.h),
           Container(
             decoration: BoxDecoration(
@@ -46,7 +49,7 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
             ),
             child: TextField(
               controller: widget.controller,
-              style: textTheme.bodyLarge,
+              style: textTheme.bodyLarge?.copyWith(fontSize: 13.5.sp),
               obscureText: !_isPasswordVisible,
               decoration: InputDecoration(
                 prefixIcon: Icon(
@@ -71,7 +74,7 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
                   },
                 ),
                 hintText: widget.hintText,
-                hintStyle: const TextStyle(color: Colors.grey),
+                hintStyle: TextStyle(color: Colors.grey, fontSize: 13.sp),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(vertical: 2.h),
               ),

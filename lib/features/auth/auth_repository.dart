@@ -31,4 +31,13 @@ class AuthRepository {
       rethrow;
     }
   }
+
+  Future<dynamic> adminSignup(Map<String, dynamic> data) async {
+    try {
+      final response = await _authService.adminsignup(data: data);
+      return response.data;
+    } catch (e) {
+      rethrow;
+    }
+  }
 }
