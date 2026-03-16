@@ -3,7 +3,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../admin/adminhome/adminhomescreen.dart';
+import '../admin/home/adminhomescreen.dart';
+import '../admin/profile/admin_profile_screen.dart';
 
 // ─────────────────────────────────────────────────────────────
 //  Nav item metadata
@@ -25,6 +26,11 @@ const _adminNavItems = [
     icon: Icons.home_outlined,
     activeIcon: Icons.home_rounded,
     label: 'Home',
+  ),
+  _NavItem(
+    icon: Icons.person_outline,
+    activeIcon: Icons.person,
+    label: 'Profile',
   ),
 ];
 
@@ -56,8 +62,13 @@ class _AdminBottomNavScreenState extends State<AdminBottomNavScreen> {
   }
 
   Widget _buildCurrentScreen() {
-    // Only Home is available in admin nav
-    return const AdminHomeScreen();
+    switch (_selectedIndex) {
+      case 1:
+        return const AdminProfileScreen();
+      case 0:
+      default:
+        return const AdminHomeScreen();
+    }
   }
 
   @override

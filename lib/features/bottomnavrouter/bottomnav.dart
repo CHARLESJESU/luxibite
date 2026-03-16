@@ -3,10 +3,10 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:sizer/sizer.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../home/cart_screen.dart';
-import '../home/home_screen.dart';
-import '../home/profile_screen.dart';
-import '../restaurant/menu_screen.dart';
+import '../user/cart/cart_screen.dart';
+import '../user/home/home_screen.dart';
+import '../user/profile/profile_screen.dart';
+import '../user/restaurant/menu_screen.dart';
 
 // ─────────────────────────────────────────────────────────────
 //  Nav item metadata

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sizer/sizer.dart';
-import '../../core/constants/app_colors.dart';
-import '../../core/localization/app_localizations.dart';
-import '../../core/services/storage_service.dart';
-import '../auth/auth_controller.dart';
-import '../../gen/assets.gen.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/services/storage_service.dart';
+import '../../auth/auth_controller.dart';
+import '../../../gen/assets.gen.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {

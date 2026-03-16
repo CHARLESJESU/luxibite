@@ -7,7 +7,7 @@ import '../features/auth/verify_otp_screen.dart';
 import '../features/auth/reset_password_screen.dart';
 import '../features/bottomnavrouter/adminbottomnav.dart';
 import '../features/bottomnavrouter/bottomnav.dart';
-import '../features/settings/settings_screen.dart';
+import '../features/user/settings/settings_screen.dart';
 import '../features/splash/splash_screen.dart';
 
 class AppRoutes {

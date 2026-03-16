@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sizer/sizer.dart';
 import 'package:dio/dio.dart';
-import '../../core/constants/app_colors.dart';
-import '../../core/localization/app_localizations.dart';
-import '../../core/services/api_url.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/app_localizations.dart';
+import '../../../core/services/api_url.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 // ── MenuItem Model ──────────────────────────────────────────────────────
@@ -48,35 +48,38 @@ final foodMenuProvider = FutureProvider<List<MenuItem>>((ref) async {
     final response = await dio.get(ApiUrl.foodmenuUrl);
     print('✅ Response status: ${response.statusCode}');
     print('📦 Response data type: ${response.data.runtimeType}');
-    
+
     if (response.statusCode == 200) {
       // Handle different API response structures
       List<dynamic> data = [];
-      
+
       if (response.data is Map) {
         // Try different possible field names for the data array
-        data = response.data['responseData'] ?? 
-                response.data['data'] ?? 
-                response.data['items'] ?? 
-                response.data['menu'] ?? 
-                [];
+        data =
+            response.data['responseData'] ??
+            response.data['data'] ??
+            response.data['items'] ??
+            response.data['menu'] ??
+            [];
         print('✨ Using responseData field from response object');
       } else if (response.data is List) {
         // If response is directly a list
         data = response.data as List<dynamic>;
         print('✨ Using direct list from response');
       }
-      
+
       if (data.isEmpty) {
         print('⚠️ No data found in response, using default items');
         return _getDefaultMenuItems();
       }
-      
-      final items = data.map((item) => MenuItem.fromJson(item as Map<String, dynamic>)).toList();
+
+      final items = data
+          .map((item) => MenuItem.fromJson(item as Map<String, dynamic>))
+          .toList();
       print('✅ Successfully loaded ${items.length} menu items from API');
       return items;
     }
-    
+
     print('❌ Unexpected status code: ${response.statusCode}');
     return _getDefaultMenuItems();
   } catch (e) {
@@ -152,11 +155,8 @@ class MenuScreen extends ConsumerStatefulWidget {
   final Function(List<MenuItem>)? onItemsSelected;
   final VoidCallback? onBackPressed;
 
-  const MenuScreen({
-    Key? key,
-    this.onItemsSelected,
-    this.onBackPressed,
-  }) : super(key: key);
+  const MenuScreen({Key? key, this.onItemsSelected, this.onBackPressed})
+    : super(key: key);
 
   @override
   ConsumerState<MenuScreen> createState() => _MenuScreenState();
@@ -209,9 +209,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             : null,
         title: Text(
           'Menu',
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
@@ -230,9 +228,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   decoration: BoxDecoration(
                     color: theme.cardColor,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppColors.muted.withOpacity(0.2),
-                    ),
+                    border: Border.all(color: AppColors.muted.withOpacity(0.2)),
                   ),
                   child: TextField(
                     style: textTheme.bodyLarge,
@@ -316,8 +312,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                           horizontal: 5.w,
                           vertical: 1.h,
                         ),
-                        gridDelegate:
-                            SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           childAspectRatio: 0.75,
                           crossAxisSpacing: 4.w,
@@ -342,17 +337,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.error_outline,
-                color: AppColors.primary,
-                size: 15.w,
-              ),
+              Icon(Icons.error_outline, color: AppColors.primary, size: 15.w),
               SizedBox(height: 2.h),
               Text(
                 'Error loading menu',
-                style: textTheme.bodyLarge?.copyWith(
-                  color: AppColors.muted,
-                ),
+                style: textTheme.bodyLarge?.copyWith(color: AppColors.muted),
               ),
               SizedBox(height: 2.h),
               ElevatedButton(
@@ -439,7 +428,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   BoxShadow(
                     color: AppColors.primary.withOpacity(0.2),
                     blurRadius: 12,
-                  )
+                  ),
                 ]
               : null,
         ),
