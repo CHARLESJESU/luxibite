@@ -159,9 +159,9 @@ class AppLocalizations {
   String get forgotPasswordSuccess =>
       _localizedStrings['forgotPasswordSuccess'] ?? '';
 
-  String? get alreadyHaveAccount => null;
+  String get alreadyHaveAccount => _localizedStrings['alreadyHaveAccount'] ?? '';
 
-  String? get login => null;
+  String get login => _localizedStrings['login'] ?? '';
 
   // Generic getter
   String translate(String key) {
