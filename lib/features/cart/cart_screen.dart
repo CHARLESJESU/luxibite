@@ -6,7 +6,6 @@ import '../../core/localization/app_localizations.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../restaurant/menu_screen.dart';
 
-
 class CartScreen extends ConsumerStatefulWidget {
   final List<MenuItem> items;
   final VoidCallback? onBackPressed;
@@ -104,7 +103,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           ? _buildEmptyCart(context, l10n)
           : Column(
               children: [
-                // ── Cart Items List ─────────────────────────────
                 Expanded(
                   child: ListView.builder(
                     padding: EdgeInsets.symmetric(
@@ -118,11 +116,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     },
                   ),
                 ),
-
-                // ── Order Summary ───────────────────────────────
                 _buildOrderSummary(context, textTheme),
-
-                // ── Place Order Button ───────────────────────────
                 Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 5.w,
@@ -160,7 +154,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     );
   }
 
-  // ── Empty Cart View ─────────────────────────────────────────────────────
   Widget _buildEmptyCart(BuildContext context, AppLocalizations l10n) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
@@ -230,7 +223,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     );
   }
 
-  // ── Cart Item ───────────────────────────────────────────────────────────
   Widget _buildCartItem(BuildContext context, MenuItem item) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
@@ -247,7 +239,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       ),
       child: Row(
         children: [
-          // ── Item Image ──────────────────────────────────────
           Container(
             width: 20.w,
             height: 20.w,
@@ -262,8 +253,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             ),
           ),
           SizedBox(width: 3.w),
-
-          // ── Item Details ────────────────────────────────────
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,8 +265,15 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 ),
                 SizedBox(height: 0.5.h),
                 Text(
-                  '\$${item.price.toStringAsFixed(2)}',
+                  item.category,
                   style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.muted,
+                  ),
+                ),
+                SizedBox(height: 1.h),
+                Text(
+                  '\$${item.price.toStringAsFixed(2)}',
+                  style: textTheme.titleMedium?.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.bold,
                   ),
@@ -285,58 +281,29 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               ],
             ),
           ),
-
-          // ── Quantity Controls ───────────────────────────────
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.w),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    _updateItemQuantity(item, item.quantity - 1);
-                  },
-                  child: Icon(
-                    Icons.remove,
-                    color: AppColors.primary,
-                    size: 5.w,
-                  ),
+          Column(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.remove_circle_outline),
+                onPressed: () => _updateItemQuantity(item, item.quantity - 1),
+              ),
+              Text(
+                item.quantity.toString(),
+                style: textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
-                SizedBox(width: 2.w),
-                Text(
-                  '${item.quantity}',
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
-                SizedBox(width: 2.w),
-                GestureDetector(
-                  onTap: () {
-                    _updateItemQuantity(item, item.quantity + 1);
-                  },
-                  child: Icon(
-                    Icons.add,
-                    color: AppColors.primary,
-                    size: 5.w,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.add_circle_outline),
+                onPressed: () => _updateItemQuantity(item, item.quantity + 1),
+              ),
+            ],
           ),
         ],
       ),
-    )
-        .animate()
-        .fadeIn(duration: 400.ms, curve: Curves.easeOutQuad)
-        .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad);
+    );
   }
 
-  // ── Order Summary Section ───────────────────────────────────────────────
   Widget _buildOrderSummary(BuildContext context, TextTheme textTheme) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),

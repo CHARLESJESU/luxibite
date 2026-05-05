@@ -6,6 +6,7 @@ import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/verify_otp_screen.dart';
 import '../features/auth/reset_password_screen.dart';
 import '../features/home/home_screen.dart';
+import '../widgets/bottom_navigation/bottom_nav.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/splash/splash_screen.dart';
 
@@ -41,7 +42,7 @@ class AppRoutes {
           return ResetPasswordScreen(email: email);
         },
       ),
-      GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+      GoRoute(path: '/home', builder: (context, state) => const BottomNavShell()),
       GoRoute(
         path: '/settings',
         builder: (context, state) => const SettingsScreen(),

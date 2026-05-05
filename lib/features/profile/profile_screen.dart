@@ -45,7 +45,6 @@ class ProfileScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Profile Header ──────────────────────────────
             Center(
               child: Column(
                 children: [
@@ -92,8 +91,6 @@ class ProfileScreen extends ConsumerWidget {
                 .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
                 .slideY(begin: -0.2, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 4.h),
-
-            // ── Account Section ─────────────────────────────
             Text(
               'Account',
               style: textTheme.titleMedium?.copyWith(
@@ -165,8 +162,6 @@ class ProfileScreen extends ConsumerWidget {
                 )
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 3.h),
-
-            // ── Settings Section ────────────────────────────
             Text(
               'Settings',
               style: textTheme.titleMedium?.copyWith(
@@ -206,8 +201,6 @@ class ProfileScreen extends ConsumerWidget {
                 )
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 3.h),
-
-            // ── Support & Legal Section ─────────────────────
             Text(
               'Support & Legal',
               style: textTheme.titleMedium?.copyWith(
@@ -251,8 +244,6 @@ class ProfileScreen extends ConsumerWidget {
                 )
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 3.h),
-
-            // ── Logout Button ───────────────────────────────
             SizedBox(
               width: double.infinity,
               height: 5.5.h,
@@ -288,7 +279,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  // ── Profile Menu Item ────────────────────────────────────────────────────
   Widget _buildProfileMenuItem(
     BuildContext context,
     IconData icon,
@@ -346,7 +336,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  // ── Settings Toggle ──────────────────────────────────────────────────────
   Widget _buildSettingsToggle(
     BuildContext context,
     IconData icon,
@@ -402,7 +391,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  // ── Appearance Settings ──────────────────────────────────────────────────
   Widget _buildAppearanceSettings(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
@@ -456,7 +444,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  // ── Theme Chip ───────────────────────────────────────────────────────────
   Widget _buildThemeChip(BuildContext context, String label, IconData icon) {
     final textTheme = Theme.of(context).textTheme;
     final isSelected = label == 'Dark';
@@ -494,9 +481,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-
-
-  // ── Handle Logout ────────────────────────────────────────────────────────
   void _handleLogout(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
@@ -540,14 +524,10 @@ class ProfileScreen extends ConsumerWidget {
               onPressed: () async {
                 Navigator.pop(context);
                 try {
-                  // Clear storage and logout from auth controller
                   await ref.read(storageServiceProvider).delete();
                   ref.read(authControllerProvider.notifier).logout();
-                  if (context.mounted) {
-                    // Navigation to auth will happen via auth state listener
-                  }
+                  if (context.mounted) {}
                 } catch (e) {
-                  // If storage deletion fails, still logout
                   ref.read(authControllerProvider.notifier).logout();
                 }
               },

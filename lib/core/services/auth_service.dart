@@ -1,7 +1,8 @@
 import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'api_url.dart';
+import 'package:myfutureapp/core/services/featureapiconnection/api_url.dart';
+import 'package:myfutureapp/core/styles/logger.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) => AuthService());
 
@@ -16,10 +17,10 @@ class AuthService {
       final payload = {"useremail": useremail, "userpassword": userpassword};
       final response = await _dio.post(ApiUrl.loginUrl, data: payload);
 
-      log('Login API Response: ${response.data}');
+      appLogger.d('Login API Response: ${response.data}');
       return response;
     } catch (e) {
-      log('Login API Error: $e');
+      appLogger.e('Login API Error', error: e);
       rethrow;
     }
   }
@@ -28,13 +29,13 @@ class AuthService {
     try {
       final response = await _dio.post(ApiUrl.signupurl, data: data);
 
-      log('Signup API Response: ${response.data}');
+      appLogger.d('Signup API Response: ${response.data}');
       return response;
     } on DioException catch (e) {
-      log('Signup API Error: ${e.response?.data}');
+      appLogger.e('Signup API Error', error: e);
       rethrow;
     } catch (e) {
-      log('Signup API Error: $e');
+      appLogger.e('Signup API Error', error: e);
       rethrow;
     }
   }
@@ -43,13 +44,13 @@ class AuthService {
     try {
       final response = await _dio.post(ApiUrl.adminSignupUrl, data: data);
 
-      log('Admin Signup API Response: ${response.data}');
+      appLogger.d('Admin Signup API Response: ${response.data}');
       return response;
     } on DioException catch (e) {
-      log('Admin Signup API Error: ${e.response?.data}');
+      appLogger.e('Admin Signup API Error', error: e);
       rethrow;
     } catch (e) {
-      log('Admin Signup API Error: $e');
+      appLogger.e('Admin Signup API Error', error: e);
       rethrow;
     }
   }
@@ -59,10 +60,10 @@ class AuthService {
       final payload = {"email": email};
       final response = await _dio.post(ApiUrl.forgotPasswordUrl, data: payload);
 
-      log('Forgot Password API Response: ${response.data}');
+      appLogger.d('Forgot Password API Response: ${response.data}');
       return response;
     } catch (e) {
-      log('Forgot Password API Error: $e');
+      appLogger.e('Forgot Password API Error', error: e);
       rethrow;
     }
   }
@@ -75,10 +76,10 @@ class AuthService {
       final payload = {"email": email, "otp": otp};
       final response = await _dio.post(ApiUrl.verifyOtpUrl, data: payload);
 
-      log('Verify OTP API Response: ${response.data}');
+      appLogger.d('Verify OTP API Response: ${response.data}');
       return response;
     } catch (e) {
-      log('Verify OTP API Error: $e');
+      appLogger.e('Verify OTP API Error', error: e);
       rethrow;
     }
   }
@@ -91,10 +92,10 @@ class AuthService {
       final payload = {"email": email, "newPassword": newPassword};
       final response = await _dio.post(ApiUrl.resetPasswordUrl, data: payload);
 
-      log('Reset Password API Response: ${response.data}');
+      appLogger.d('Reset Password API Response: ${response.data}');
       return response;
     } catch (e) {
-      log('Reset Password API Error: $e');
+      appLogger.e('Reset Password API Error', error: e);
       rethrow;
     }
   }
