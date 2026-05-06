@@ -10,6 +10,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 // ── MenuItem Model ──────────────────────────────────────────────────────
 class MenuItem {
   final String id;
+  final String foodCode;
   final String name;
   final String description;
   final double price;
@@ -19,6 +20,7 @@ class MenuItem {
 
   MenuItem({
     required this.id,
+    this.foodCode = '',
     required this.name,
     required this.description,
     required this.price,
@@ -30,6 +32,7 @@ class MenuItem {
   factory MenuItem.fromJson(Map<String, dynamic> json) {
     return MenuItem(
       id: json['foodid']?.toString() ?? json['id']?.toString() ?? '',
+      foodCode: json['foodcode']?.toString() ?? json['foodCode']?.toString() ?? '',
       name: json['foodname'] ?? json['name'] ?? 'Unknown',
       description: json['fooddescription'] ?? json['description'] ?? '',
       price: (json['cost'] as num? ?? json['price'] as num?)?.toDouble() ?? 0.0,
@@ -91,6 +94,7 @@ List<MenuItem> _getDefaultMenuItems() {
   return [
     MenuItem(
       id: '1',
+      foodCode: '1',
       name: 'Cheese Pizza',
       description: 'Fresh mozzarella, tomato sauce',
       price: 12.99,
@@ -98,6 +102,7 @@ List<MenuItem> _getDefaultMenuItems() {
     ),
     MenuItem(
       id: '2',
+      foodCode: '2',
       name: 'Margherita Pizza',
       description: 'Classic Italian pizza',
       price: 14.99,
@@ -105,6 +110,7 @@ List<MenuItem> _getDefaultMenuItems() {
     ),
     MenuItem(
       id: '3',
+      foodCode: '3',
       name: 'Pepperoni Pizza',
       description: 'Loaded with pepperoni',
       price: 15.99,
@@ -112,6 +118,7 @@ List<MenuItem> _getDefaultMenuItems() {
     ),
     MenuItem(
       id: '4',
+      foodCode: '4',
       name: 'Caesar Salad',
       description: 'Crisp romaine, parmesan',
       price: 9.99,
@@ -119,6 +126,7 @@ List<MenuItem> _getDefaultMenuItems() {
     ),
     MenuItem(
       id: '5',
+      foodCode: '5',
       name: 'Greek Salad',
       description: 'Fresh vegetables, feta cheese',
       price: 10.99,
@@ -126,6 +134,7 @@ List<MenuItem> _getDefaultMenuItems() {
     ),
     MenuItem(
       id: '6',
+      foodCode: '6',
       name: 'Coca Cola',
       description: 'Cold refreshing drink',
       price: 2.99,
@@ -133,6 +142,7 @@ List<MenuItem> _getDefaultMenuItems() {
     ),
     MenuItem(
       id: '7',
+      foodCode: '7',
       name: 'Orange Juice',
       description: 'Fresh orange juice',
       price: 3.99,
@@ -140,6 +150,7 @@ List<MenuItem> _getDefaultMenuItems() {
     ),
     MenuItem(
       id: '8',
+      foodCode: '8',
       name: 'Fettuccine Alfredo',
       description: 'Cream sauce pasta',
       price: 13.99,

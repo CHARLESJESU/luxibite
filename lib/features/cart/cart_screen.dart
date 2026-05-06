@@ -4,6 +4,7 @@ import 'package:sizer/sizer.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/localization/app_localizations.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'checkout_screen.dart';
 import '../restaurant/menu_screen.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
@@ -42,12 +43,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     return 5.0;
   }
 
-  double getTax() {
-    return getSubtotal() * 0.08;
-  }
-
   double getTotal() {
-    return getSubtotal() + getDeliveryFee() + getTax();
+    return getSubtotal() + getDeliveryFee();
   }
 
   void _updateItemQuantity(MenuItem item, int newQuantity) {
@@ -61,6 +58,68 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         }
       }
     });
+  }
+
+  Future<void> _confirmAndClearCart() async {
+    if (_cartItems.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
+
+    final shouldClear = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final theme = Theme.of(dialogContext);
+        final textTheme = theme.textTheme;
+
+        return AlertDialog(
+          backgroundColor: theme.cardColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Text(
+            l10n.cartClearTitle,
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          content: Text(l10n.cartClearMessage, style: textTheme.bodyMedium),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.cartCancel),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red[400],
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.cartClear),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldClear == true) {
+      setState(() {
+        _cartItems.clear();
+      });
+    }
+  }
+
+  Future<void> _openCheckout() async {
+    if (_cartItems.isEmpty) return;
+
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CheckoutScreen(items: List<MenuItem>.from(_cartItems)),
+      ),
+    );
+
+    if (result == true && mounted) {
+      setState(() {
+        _cartItems.clear();
+      });
+    }
   }
 
   @override
@@ -81,21 +140,15 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               )
             : null,
         title: Text(
-          'Order Summary',
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          l10n.cartOrderSummary,
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         actions: [
           if (_cartItems.isNotEmpty)
             IconButton(
               icon: Icon(Icons.delete_outline, color: Colors.red[400]),
-              onPressed: () {
-                setState(() {
-                  _cartItems.clear();
-                });
-              },
+              onPressed: _confirmAndClearCart,
             ),
         ],
       ),
@@ -118,34 +171,32 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 ),
                 _buildOrderSummary(context, textTheme),
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 5.w,
-                    vertical: 2.h,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 5.5.h,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        elevation: 4,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 5.w,
+                        vertical: 2.h,
                       ),
-                      onPressed: () {
-                        _showOrderPlacedDialog(context, l10n);
-                      },
-                      child: Text(
-                        'Place Order',
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.bold,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 5.5.h,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            elevation: 4,
+                          ),
+                          onPressed: _openCheckout,
+                          child: Text(
+                            l10n.cartPlaceOrder,
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                )
+                    )
                     .animate()
                     .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
                     .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad),
@@ -163,18 +214,18 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 25.w,
-            height: 25.w,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.shopping_bag_outlined,
-              size: 12.w,
-              color: AppColors.primary,
-            ),
-          )
+                width: 25.w,
+                height: 25.w,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.shopping_bag_outlined,
+                  size: 12.w,
+                  color: AppColors.primary,
+                ),
+              )
               .animate(onPlay: (c) => c.repeat(reverse: true))
               .scale(
                 begin: const Offset(1, 1),
@@ -184,17 +235,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               ),
           SizedBox(height: 3.h),
           Text(
-            'Your cart is empty',
-            style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            l10n.cartEmptyTitle,
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 1.h),
           Text(
-            'Add some items to get started',
-            style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.muted,
-            ),
+            l10n.cartEmptyDesc,
+            style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
           ),
           SizedBox(height: 4.h),
           SizedBox(
@@ -210,7 +257,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               ),
               onPressed: widget.onContinueShopping,
               child: Text(
-                'Continue Shopping',
+                l10n.cartContinueShopping,
                 style: textTheme.bodyLarge?.copyWith(
                   color: AppColors.white,
                   fontWeight: FontWeight.bold,
@@ -233,9 +280,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppColors.muted.withOpacity(0.2),
-        ),
+        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
       ),
       child: Row(
         children: [
@@ -266,9 +311,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 SizedBox(height: 0.5.h),
                 Text(
                   item.category,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.muted,
-                  ),
+                  style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
                 ),
                 SizedBox(height: 1.h),
                 Text(
@@ -306,48 +349,38 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   Widget _buildOrderSummary(BuildContext context, TextTheme textTheme) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
-      padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppColors.muted.withOpacity(0.2),
-        ),
-      ),
-      child: Column(
-        children: [
-          _buildSummaryRow(
-            textTheme,
-            'Subtotal',
-            '\$${getSubtotal().toStringAsFixed(2)}',
+          margin: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
+          padding: EdgeInsets.all(4.w),
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: AppColors.muted.withOpacity(0.2)),
           ),
-          SizedBox(height: 1.5.h),
-          _buildSummaryRow(
-            textTheme,
-            'Delivery Fee',
-            '\$${getDeliveryFee().toStringAsFixed(2)}',
+          child: Column(
+            children: [
+              _buildSummaryRow(
+                textTheme,
+                'Subtotal',
+                '\$${getSubtotal().toStringAsFixed(2)}',
+              ),
+              SizedBox(height: 1.5.h),
+              _buildSummaryRow(
+                textTheme,
+                'Delivery Fee',
+                '\$${getDeliveryFee().toStringAsFixed(2)}',
+              ),
+              SizedBox(height: 1.5.h),
+              Divider(color: AppColors.muted.withOpacity(0.2)),
+              SizedBox(height: 1.5.h),
+              _buildSummaryRow(
+                textTheme,
+                'Total',
+                '\$${getTotal().toStringAsFixed(2)}',
+                isBold: true,
+              ),
+            ],
           ),
-          SizedBox(height: 1.5.h),
-          _buildSummaryRow(
-            textTheme,
-            'Tax (8%)',
-            '\$${getTax().toStringAsFixed(2)}',
-          ),
-          SizedBox(height: 1.5.h),
-          Divider(
-            color: AppColors.muted.withOpacity(0.2),
-          ),
-          SizedBox(height: 1.5.h),
-          _buildSummaryRow(
-            textTheme,
-            'Total',
-            '\$${getTotal().toStringAsFixed(2)}',
-            isBold: true,
-          ),
-        ],
-      ),
-    )
+        )
         .animate()
         .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
         .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad);
@@ -408,27 +441,23 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   color: Colors.green[400],
                   size: 10.w,
                 ),
-              )
-                  .animate()
-                  .scale(
-                    begin: const Offset(0, 0),
-                    end: const Offset(1, 1),
-                    duration: 600.ms,
-                    curve: Curves.easeOutBack,
-                  ),
+              ).animate().scale(
+                begin: const Offset(0, 0),
+                end: const Offset(1, 1),
+                duration: 600.ms,
+                curve: Curves.easeOutBack,
+              ),
               SizedBox(height: 2.h),
               Text(
-                'Order Placed!',
+                l10n.cartOrderPlaced,
                 style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               SizedBox(height: 1.h),
               Text(
-                'Your order will be delivered soon',
-                style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.muted,
-                ),
+                l10n.cartDeliveredSoon,
+                style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 2.h),
@@ -456,7 +485,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   widget.onBackPressed?.call();
                 },
                 child: Text(
-                  'Continue',
+                  l10n.cartContinue,
                   style: textTheme.bodyLarge?.copyWith(
                     color: AppColors.white,
                     fontWeight: FontWeight.bold,

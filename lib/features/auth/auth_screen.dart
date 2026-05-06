@@ -6,6 +6,7 @@ import '../../core/localization/app_localizations.dart';
 import '../../core/styles/toastification.dart';
 import 'auth_controller.dart';
 import 'auth_state.dart';
+import '../profile/restaurant_select_screen.dart';
 import 'widgets/index.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
@@ -47,7 +48,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next is AuthSuccess) {
         AppToast.success(context, localizations.loginSuccessMessage);
-        context.go('/home');
+
+        // Inspect linked restaurant code from response data
+        final data = next.data;
+        String? linked;
+        try {
+          if (data is Map) {
+            final resp = data['responseData'] ?? data;
+            if (resp is Map) {
+              linked = (resp['linkedrestaurantcode'] ?? resp['linkedRestaurantCode'])?.toString();
+            }
+          }
+        } catch (_) {
+          linked = null;
+        }
+
+        final hasLinked = linked != null && linked.isNotEmpty && linked != '0' && linked.toLowerCase() != 'null';
+
+        if (hasLinked) {
+          context.go('/home');
+        } else {
+          // Navigate to restaurant selection so user links a restaurant
+          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const RestaurantSelectScreen()));
+        }
       } else if (next is AuthFailure) {
         AppToast.failure(context, next.message);
       }

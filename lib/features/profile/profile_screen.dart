@@ -6,37 +6,62 @@ import '../../core/localization/app_localizations.dart';
 import '../../core/services/storage_service.dart';
 import '../auth/auth_controller.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:go_router/go_router.dart';
+import 'profile_controller.dart';
+import 'personal_info_screen.dart';
+import 'restaurant_detail_screen.dart';
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   final VoidCallback? onBackPressed;
 
-  const ProfileScreen({
-    Key? key,
-    this.onBackPressed,
-  }) : super(key: key);
+  const ProfileScreen({Key? key, this.onBackPressed}) : super(key: key);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(profileControllerProvider.notifier).loadProfile();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
-    final l10n = AppLocalizations.of(context)!;
+    final profileState = ref.watch(profileControllerProvider);
+    final profile = profileState.profile;
+    // fallback to storage values
+    final storage = ref.read(storageServiceProvider);
+    String displayName = 'User';
+    String displayEmail = '';
+    storage.get().then((m) {
+      final name = m?['username'] ?? m?['userName'] ?? m?['name'];
+      final email = m?['useremail'] ?? m?['userEmail'] ?? m?['email'];
+      if (name != null && name.toString().isNotEmpty)
+        displayName = name.toString();
+      if (email != null && email.toString().isNotEmpty)
+        displayEmail = email.toString();
+    });
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: theme.appBarTheme.backgroundColor ?? theme.cardColor,
         elevation: 0,
-        leading: onBackPressed != null
+        leading: widget.onBackPressed != null
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_ios_new),
-                onPressed: onBackPressed,
+                onPressed: widget.onBackPressed,
               )
             : null,
         title: Text(
-          l10n.homeProfile,
-          style: textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          AppLocalizations.of(context)!.homeProfile,
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
@@ -46,58 +71,54 @@ class ProfileScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: Column(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(2.w),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primary,
-                          AppColors.primaryDark,
-                        ],
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(2.w),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            colors: [AppColors.primary, AppColors.primaryDark],
+                          ),
+                        ),
+                        child: CircleAvatar(
+                          radius: 12.w,
+                          backgroundColor: AppColors.primary.withOpacity(0.2),
+                          child: Icon(
+                            Icons.person,
+                            size: 15.w,
+                            color: AppColors.primary,
+                          ),
+                        ),
                       ),
-                    ),
-                    child: CircleAvatar(
-                      radius: 12.w,
-                      backgroundColor:
-                          AppColors.primary.withOpacity(0.2),
-                      child: Icon(
-                        Icons.person,
-                        size: 15.w,
-                        color: AppColors.primary,
+                      SizedBox(height: 2.h),
+                      Text(
+                        profile?.username ?? displayName,
+                        style: textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
+                      SizedBox(height: 0.5.h),
+                      Text(
+                        profile?.useremail ?? displayEmail,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    'Jane Doe',
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 0.5.h),
-                  Text(
-                    'jane.doe@email.com',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.muted,
-                    ),
-                  ),
-                ],
-              ),
-            )
+                )
                 .animate()
                 .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
                 .slideY(begin: -0.2, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 4.h),
             Text(
-              'Account',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 12.sp,
-              ),
-            )
+                  AppLocalizations.of(context)!.profileAccount,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.sp,
+                  ),
+                )
                 .animate()
                 .fadeIn(
                   delay: 100.ms,
@@ -107,11 +128,18 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.5.h),
             _buildProfileMenuItem(
-              context,
-              Icons.person_outline,
-              'Personal Information',
-              () {},
-            )
+                  context,
+                  Icons.person_outline,
+                  AppLocalizations.of(context)!.profilePersonalInfo,
+                  () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const PersonalInfoScreen(),
+                      ),
+                    );
+                  },
+                )
                 .animate()
                 .fadeIn(
                   delay: 150.ms,
@@ -121,11 +149,18 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.h),
             _buildProfileMenuItem(
-              context,
-              Icons.location_on_outlined,
-              'My Addresses',
-              () {},
-            )
+                  context,
+                  Icons.restaurant_outlined,
+                  AppLocalizations.of(context)!.profileRestaurantDetail,
+                  () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const RestaurantDetailScreen(),
+                      ),
+                    );
+                  },
+                )
                 .animate()
                 .fadeIn(
                   delay: 200.ms,
@@ -134,41 +169,15 @@ class ProfileScreen extends ConsumerWidget {
                 )
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.h),
-            _buildProfileMenuItem(
-              context,
-              Icons.credit_card_outlined,
-              'Payment Methods',
-              () {},
-            )
-                .animate()
-                .fadeIn(
-                  delay: 250.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
-            SizedBox(height: 1.h),
-            _buildProfileMenuItem(
-              context,
-              Icons.history_outlined,
-              'Order History',
-              () {},
-            )
-                .animate()
-                .fadeIn(
-                  delay: 300.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+            // removed My Addresses, Payment Methods, Order History; replaced with Restaurant Detail above
             SizedBox(height: 3.h),
             Text(
-              'Settings',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 12.sp,
-              ),
-            )
+                  AppLocalizations.of(context)!.profileSettings,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.sp,
+                  ),
+                )
                 .animate()
                 .fadeIn(
                   delay: 350.ms,
@@ -178,12 +187,12 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.5.h),
             _buildSettingsToggle(
-              context,
-              Icons.notifications_outlined,
-              'Notifications',
-              true,
-              (value) {},
-            )
+                  context,
+                  Icons.notifications_outlined,
+                  AppLocalizations.of(context)!.profileNotifications,
+                  true,
+                  (value) {},
+                )
                 .animate()
                 .fadeIn(
                   delay: 400.ms,
@@ -202,12 +211,12 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 3.h),
             Text(
-              'Support & Legal',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 12.sp,
-              ),
-            )
+                  AppLocalizations.of(context)!.profileSupportLegal,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12.sp,
+                  ),
+                )
                 .animate()
                 .fadeIn(
                   delay: 500.ms,
@@ -217,11 +226,11 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.5.h),
             _buildProfileMenuItem(
-              context,
-              Icons.help_outline,
-              'Help & Support',
-              () {},
-            )
+                  context,
+                  Icons.help_outline,
+                  'Help & Support',
+                  () {},
+                )
                 .animate()
                 .fadeIn(
                   delay: 550.ms,
@@ -230,12 +239,7 @@ class ProfileScreen extends ConsumerWidget {
                 )
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.h),
-            _buildProfileMenuItem(
-              context,
-              Icons.info_outline,
-              'About',
-              () {},
-            )
+            _buildProfileMenuItem(context, Icons.info_outline, AppLocalizations.of(context)!.profileAbout, () {})
                 .animate()
                 .fadeIn(
                   delay: 600.ms,
@@ -245,26 +249,26 @@ class ProfileScreen extends ConsumerWidget {
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 3.h),
             SizedBox(
-              width: double.infinity,
-              height: 5.5.h,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red[400],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+                  width: double.infinity,
+                  height: 5.5.h,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red[400],
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      elevation: 4,
+                    ),
+                    onPressed: () => _handleLogout(context, ref),
+                    child: Text(
+                      AppLocalizations.of(context)!.homeLogout,
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                  elevation: 4,
-                ),
-                onPressed: () => _handleLogout(context, ref),
-                child: Text(
-                  l10n.homeLogout,
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            )
+                )
                 .animate()
                 .fadeIn(
                   delay: 650.ms,
@@ -295,9 +299,7 @@ class ProfileScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: theme.cardColor,
           borderRadius: BorderRadius.circular(15),
-          border: Border.all(
-            color: AppColors.muted.withOpacity(0.2),
-          ),
+          border: Border.all(color: AppColors.muted.withOpacity(0.2)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -310,11 +312,7 @@ class ProfileScreen extends ConsumerWidget {
                     color: AppColors.primary.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    icon,
-                    color: AppColors.primary,
-                    size: 5.w,
-                  ),
+                  child: Icon(icon, color: AppColors.primary, size: 5.w),
                 ),
                 SizedBox(width: 3.w),
                 Text(
@@ -325,11 +323,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            Icon(
-              Icons.arrow_forward_ios,
-              color: AppColors.muted,
-              size: 4.w,
-            ),
+            Icon(Icons.arrow_forward_ios, color: AppColors.muted, size: 4.w),
           ],
         ),
       ),
@@ -351,9 +345,7 @@ class ProfileScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppColors.muted.withOpacity(0.2),
-        ),
+        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -366,11 +358,7 @@ class ProfileScreen extends ConsumerWidget {
                   color: AppColors.primary.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  icon,
-                  color: AppColors.primary,
-                  size: 5.w,
-                ),
+                child: Icon(icon, color: AppColors.primary, size: 5.w),
               ),
               SizedBox(width: 3.w),
               Text(
@@ -400,9 +388,7 @@ class ProfileScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: AppColors.muted.withOpacity(0.2),
-        ),
+        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,7 +409,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
               SizedBox(width: 3.w),
               Text(
-                'Appearance',
+                AppLocalizations.of(context)!.profileAppearance,
                 style: textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -431,12 +417,14 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
           SizedBox(height: 1.5.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          Wrap(
+            alignment: WrapAlignment.spaceEvenly,
+            spacing: 2.w,
+            runSpacing: 1.h,
             children: [
-              _buildThemeChip(context, 'Light', Icons.light_mode),
-              _buildThemeChip(context, 'Dark', Icons.dark_mode),
-              _buildThemeChip(context, 'System', Icons.brightness_auto),
+              _buildThemeChip(context, AppLocalizations.of(context)!.themeLight, Icons.light_mode),
+              _buildThemeChip(context, AppLocalizations.of(context)!.themeDark, Icons.dark_mode),
+              _buildThemeChip(context, AppLocalizations.of(context)!.themeSystem, Icons.brightness_auto),
             ],
           ),
         ],
@@ -446,7 +434,7 @@ class ProfileScreen extends ConsumerWidget {
 
   Widget _buildThemeChip(BuildContext context, String label, IconData icon) {
     final textTheme = Theme.of(context).textTheme;
-    final isSelected = label == 'Dark';
+    final isSelected = label == AppLocalizations.of(context)!.themeDark;
 
     return GestureDetector(
       onTap: () {},
@@ -484,8 +472,6 @@ class ProfileScreen extends ConsumerWidget {
   void _handleLogout(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
-    final l10n = AppLocalizations.of(context)!;
-
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -495,18 +481,18 @@ class ProfileScreen extends ConsumerWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           title: Text(
-            l10n.homeConfirmLogoutTitle,
+            AppLocalizations.of(context)!.homeConfirmLogoutTitle,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           content: Text(
-            l10n.homeConfirmLogoutMessage,
+            AppLocalizations.of(context)!.homeConfirmLogoutMessage,
             style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(
-                l10n.homeCancel,
+                AppLocalizations.of(context)!.homeCancel,
                 style: textTheme.bodyMedium?.copyWith(
                   color: AppColors.muted,
                   fontWeight: FontWeight.w600,
@@ -526,13 +512,18 @@ class ProfileScreen extends ConsumerWidget {
                 try {
                   await ref.read(storageServiceProvider).delete();
                   ref.read(authControllerProvider.notifier).logout();
-                  if (context.mounted) {}
+                  if (context.mounted) {
+                    context.go('/auth');
+                  }
                 } catch (e) {
                   ref.read(authControllerProvider.notifier).logout();
+                  if (context.mounted) {
+                    context.go('/auth');
+                  }
                 }
               },
               child: Text(
-                l10n.homeLogout,
+                AppLocalizations.of(context)!.homeLogout,
                 style: textTheme.bodyMedium?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,

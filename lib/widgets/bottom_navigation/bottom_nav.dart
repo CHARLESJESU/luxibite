@@ -3,7 +3,7 @@ import 'package:sizer/sizer.dart';
 import '../../core/constants/app_colors.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/profile/profile_screen.dart';
-import '../../features/cart/cart_screen.dart';
+import '../../features/order_history/order_history_screen.dart';
 import '../../features/menu/menu_screen.dart';
 
 class BottomNavShell extends StatefulWidget {
@@ -19,7 +19,7 @@ class _BottomNavShellState extends State<BottomNavShell> {
   late final List<Widget> _pages = [
     const HomeScreen(),
     const MenuScreen(),
-    const CartScreen(items: [], onBackPressed: null, onContinueShopping: null),
+    const OrderHistoryScreen(),
     const ProfileScreen(),
   ];
 

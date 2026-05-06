@@ -90,7 +90,7 @@ class MenuController extends Notifier<MenuState> {
 
       final items = data.map((e) => FoodItem.fromJson(e as Map<String, dynamic>)).toList();
 
-      state = state.copyWith(isSmartSearching: false, items: items, query: query);
+      state = state.copyWith(isSmartSearching: false, items: items, query: '');
     } catch (e) {
       appLogger.e('Smart search failed', error: e);
       state = state.copyWith(isSmartSearching: false, errorMessage: e.toString());
@@ -109,6 +109,7 @@ class MenuController extends Notifier<MenuState> {
   MenuItem toMenuItem(FoodItem f) {
     return MenuItem(
       id: f.foodId.toString(),
+      foodCode: f.foodCode,
       name: f.foodName,
       description: f.foodDescription,
       price: f.cost.toDouble(),

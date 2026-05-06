@@ -80,9 +80,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     // Extract data from order analysis response
     final orderAnalysis = homeState.orderAnalysisData;
-    final username = orderAnalysis?.username ?? 'Guest';
+    final username = orderAnalysis?.username ?? l10n.homeGuest;
     final restaurantName =
-        orderAnalysis?.connectedRestaurant.restaurantName ?? 'Restaurant';
+        orderAnalysis?.connectedRestaurant.restaurantName ??
+        l10n.homeRestaurant;
     final orderSummary = orderAnalysis?.orderSummary;
     final processingOrders = orderAnalysis?.processingOrders ?? [];
     final highlyOrderedFoods = orderAnalysis?.highlyOrderedFoods ?? [];
@@ -91,8 +92,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : []; // All except first
     final recommendedFood =
         orderAnalysis?.aiSuggestion.recommended.isNotEmpty == true
-            ? orderAnalysis!.aiSuggestion.recommended.first
-            : null;
+        ? orderAnalysis!.aiSuggestion.recommended.first
+        : null;
 
     // Default: Home screen (index 0 and 1)
     return Scaffold(
@@ -110,241 +111,200 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       SizedBox(height: 2.h),
                       // ── App Header ──────────────────────────────────────────
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Container(
-                                padding: EdgeInsets.all(2.w),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  Icons.restaurant_menu,
-                                  color: AppColors.primary,
-                                  size: 6.w,
-                                ),
-                              ),
-                              SizedBox(width: 3.w),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              Row(
                                 children: [
-                                  Text(
-                                    restaurantName,
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12.sp,
+                                  Container(
+                                    padding: EdgeInsets.all(2.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary.withOpacity(
+                                        0.15,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(
+                                      Icons.restaurant_menu,
+                                      color: AppColors.primary,
+                                      size: 6.w,
                                     ),
                                   ),
-                                  SizedBox(height: 0.5.h),
-                                  Text(
-                                    'HI! $username',
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: AppColors.muted,
-                                      fontSize: 10.sp,
-                                    ),
+                                  SizedBox(width: 3.w),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        restaurantName,
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 12.sp,
+                                        ),
+                                      ),
+                                      SizedBox(height: 0.5.h),
+                                      Text(
+                                        l10n.homeHi + ' $username',
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: AppColors.muted,
+                                          fontSize: 10.sp,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
+                              GestureDetector(
+                                onTap: () => _showUserMenu(context, ref, l10n),
+                                child: CircleAvatar(
+                                  radius: 6.w,
+                                  backgroundColor: AppColors.primary
+                                      .withOpacity(0.15),
+                                  child: Icon(
+                                    Icons.person_pin,
+                                    color: AppColors.primary,
+                                    size: 7.w,
+                                  ),
+                                ),
+                              ),
                             ],
-                          ),
-                          GestureDetector(
-                            onTap: () => _showUserMenu(context, ref, l10n),
-                            child: CircleAvatar(
-                              radius: 6.w,
-                              backgroundColor: AppColors.primary.withOpacity(
-                                0.15,
-                              ),
-                              child: Icon(
-                                Icons.person_pin,
-                                color: AppColors.primary,
-                                size: 7.w,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
+                          )
                           .animate()
                           .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
-                          .slideY(begin: -0.2, end: 0, curve: Curves.easeOutQuad)
-                          .blurXY(begin: 10, end: 0),
-                      SizedBox(height: 4.h),
-                      // ── Search Bar ──────────────────────────────────────────
-                      Container(
-                        decoration: BoxDecoration(
-                          color: theme.cardColor,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: theme.brightness == Brightness.dark
-                                  ? Colors.black.withOpacity(0.3)
-                                  : Colors.black.withOpacity(0.05),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: TextField(
-                          style: textTheme.bodyLarge,
-                          decoration: InputDecoration(
-                            hintText: l10n.homeSearchHint,
-                            hintStyle: textTheme.bodyMedium?.copyWith(
-                              color: AppColors.muted,
-                            ),
-                            prefixIcon: Icon(
-                              Icons.search,
-                              color: AppColors.primary,
-                              size: 6.w,
-                            ),
-                            suffixIcon: Padding(
-                              padding: EdgeInsets.all(1.2.h),
-                              child: Container(
-                                decoration: const BoxDecoration(
-                                  color: AppColors.primary,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.tune,
-                                  color: AppColors.white,
-                                  size: 4.5.w,
-                                ),
-                              ),
-                            ),
-                            border: InputBorder.none,
-                            contentPadding:
-                                EdgeInsets.symmetric(vertical: 2.h),
-                          ),
-                        ),
-                      )
-                          .animate()
-                          .fadeIn(
-                            delay: 100.ms,
-                            duration: 600.ms,
+                          .slideY(
+                            begin: -0.2,
+                            end: 0,
                             curve: Curves.easeOutQuad,
                           )
-                          .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad)
                           .blurXY(begin: 10, end: 0),
                       SizedBox(height: 4.h),
+
                       // ── Processing Orders ───────────────────────────────────
                       if (processingOrders.isNotEmpty)
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Your Processing Orders',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            )
+                                  l10n.homeProcessingOrders,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )
                                 .animate()
-                                .fadeIn(
-                                    delay: 200.ms, duration: 600.ms)
+                                .fadeIn(delay: 200.ms, duration: 600.ms)
                                 .slideX(
-                                    begin: -0.1,
-                                    end: 0,
-                                    curve: Curves.easeOutQuad),
+                                  begin: -0.1,
+                                  end: 0,
+                                  curve: Curves.easeOutQuad,
+                                ),
                             SizedBox(height: 2.h),
                             ...processingOrders.map((order) {
                               return Container(
-                                margin: EdgeInsets.only(bottom: 2.h),
-                                padding: EdgeInsets.all(4.w),
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      AppColors.primary,
-                                      AppColors.primaryDark
-                                    ],
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          AppColors.primary.withOpacity(0.3),
-                                      blurRadius: 15,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          'Order #${order.ordercode}',
-                                          style: textTheme.bodyLarge?.copyWith(
-                                            color: AppColors.white,
-                                            fontWeight: FontWeight.bold,
+                                    margin: EdgeInsets.only(bottom: 2.h),
+                                    padding: EdgeInsets.all(4.w),
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          AppColors.primary,
+                                          AppColors.primaryDark,
+                                        ],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                      borderRadius: BorderRadius.circular(20),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.primary.withOpacity(
+                                            0.3,
                                           ),
+                                          blurRadius: 15,
+                                          offset: const Offset(0, 6),
                                         ),
-                                        Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: 3.w,
-                                            vertical: 1.h,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.orange
-                                                .withOpacity(0.3),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                          ),
-                                          child: Text(
-                                            'Processing',
-                                            style: textTheme.bodySmall?.copyWith(
-                                              color: Colors.orange[200],
-                                              fontWeight: FontWeight.w600,
+                                      ],
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              l10n.homeOrderPrefix +
+                                                  '${order.ordercode}',
+                                              style: textTheme.bodyLarge
+                                                  ?.copyWith(
+                                                    color: AppColors.white,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                            ),
+                                            Container(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: 3.w,
+                                                vertical: 1.h,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: Colors.orange
+                                                    .withOpacity(0.3),
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                              ),
+                                              child: Text(
+                                                l10n.homeProcessing,
+                                                style: textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      color: Colors.orange[200],
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        SizedBox(height: 1.5.h),
+                                        Text(
+                                          l10n.homeItemsPrefix +
+                                              '${order.items}',
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: AppColors.white.withOpacity(
+                                              0.9,
                                             ),
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                    SizedBox(height: 1.5.h),
-                                    Text(
-                                      'Items: ${order.items}',
-                                      style: textTheme.bodySmall?.copyWith(
-                                        color:
-                                            AppColors.white.withOpacity(0.9),
-                                      ),
-                                    ),
-                                    SizedBox(height: 1.h),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          '₹${order.totalAmount}',
-                                          style: textTheme.titleMedium
-                                              ?.copyWith(
-                                            color: AppColors.white,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        Text(
-                                          '${order.createdTime}',
-                                          style: textTheme.bodySmall?.copyWith(
-                                            color: AppColors.white
-                                                .withOpacity(0.7),
-                                          ),
+                                        SizedBox(height: 1.h),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              '₹${order.totalAmount}',
+                                              style: textTheme.titleMedium
+                                                  ?.copyWith(
+                                                    color: AppColors.white,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                            ),
+                                            Text(
+                                              '${order.createdTime}',
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: AppColors.white
+                                                        .withOpacity(0.7),
+                                                  ),
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ),
-                                  ],
-                                ),
-                              )
+                                  )
                                   .animate()
-                                  .fadeIn(
-                                      delay: 300.ms, duration: 600.ms)
+                                  .fadeIn(delay: 300.ms, duration: 600.ms)
                                   .slideX(
-                                      begin: 0.1,
-                                      end: 0,
-                                      curve: Curves.easeOutQuad);
+                                    begin: 0.1,
+                                    end: 0,
+                                    curve: Curves.easeOutQuad,
+                                  );
                             }).toList(),
                             SizedBox(height: 2.h),
                           ],
@@ -355,46 +315,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Order Summary',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            )
+                                  l10n.homeOrderSummary,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )
                                 .animate()
-                                .fadeIn(
-                                    delay: 400.ms, duration: 600.ms)
+                                .fadeIn(delay: 400.ms, duration: 600.ms)
                                 .slideX(
-                                    begin: -0.1,
-                                    end: 0,
-                                    curve: Curves.easeOutQuad),
+                                  begin: -0.1,
+                                  end: 0,
+                                  curve: Curves.easeOutQuad,
+                                ),
                             SizedBox(height: 2.h),
                             Row(
                               children: [
                                 Expanded(
-                                  child: _buildStatCard(
-                                    context,
-                                    'Total Orders',
-                                    '${orderSummary.totalOrders}',
-                                    Icons.shopping_bag,
-                                    Colors.blue,
-                                  )
-                                      .animate()
-                                      .fadeIn(delay: 450.ms, duration: 600.ms)
-                                      .slideY(begin: 0.2, end: 0),
+                                  child:
+                                      _buildStatCard(
+                                            context,
+                                            l10n.homeTotalOrders,
+                                            '${orderSummary.totalOrders}',
+                                            Icons.shopping_bag,
+                                            Colors.blue,
+                                          )
+                                          .animate()
+                                          .fadeIn(
+                                            delay: 450.ms,
+                                            duration: 600.ms,
+                                          )
+                                          .slideY(begin: 0.2, end: 0),
                                 ),
                                 SizedBox(width: 3.w),
                                 Expanded(
-                                  child: _buildStatCard(
-                                    context,
-                                    'Total Spent',
-                                    '₹${orderSummary.totalSpent}',
-                                    Icons.attach_money,
-                                    Colors.green,
-                                  )
-                                      .animate()
-                                      .fadeIn(delay: 500.ms, duration: 600.ms)
-                                      .slideY(begin: 0.2, end: 0),
+                                  child:
+                                      _buildStatCard(
+                                            context,
+                                            l10n.homeTotalSpent,
+                                            '₹${orderSummary.totalSpent}',
+                                            Icons.attach_money,
+                                            Colors.green,
+                                          )
+                                          .animate()
+                                          .fadeIn(
+                                            delay: 500.ms,
+                                            duration: 600.ms,
+                                          )
+                                          .slideY(begin: 0.2, end: 0),
                                 ),
                               ],
                             ),
@@ -402,42 +370,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Row(
                               children: [
                                 Expanded(
-                                  child: _buildStatCard(
-                                    context,
-                                    'Delivered',
-                                    '${orderSummary.deliveredCount}',
-                                    Icons.done_all,
-                                    Colors.teal,
-                                  )
-                                      .animate()
-                                      .fadeIn(delay: 550.ms, duration: 600.ms)
-                                      .slideY(begin: 0.2, end: 0),
+                                  child:
+                                      _buildStatCard(
+                                            context,
+                                            l10n.homeDelivered,
+                                            '${orderSummary.deliveredCount}',
+                                            Icons.done_all,
+                                            Colors.teal,
+                                          )
+                                          .animate()
+                                          .fadeIn(
+                                            delay: 550.ms,
+                                            duration: 600.ms,
+                                          )
+                                          .slideY(begin: 0.2, end: 0),
                                 ),
                                 SizedBox(width: 3.w),
                                 Expanded(
-                                  child: _buildStatCard(
-                                    context,
-                                    'Processing',
-                                    '${orderSummary.processingCount}',
-                                    Icons.hourglass_bottom,
-                                    Colors.orange,
-                                  )
-                                      .animate()
-                                      .fadeIn(delay: 600.ms, duration: 600.ms)
-                                      .slideY(begin: 0.2, end: 0),
+                                  child:
+                                      _buildStatCard(
+                                            context,
+                                            l10n.homeProcessing,
+                                            '${orderSummary.processingCount}',
+                                            Icons.hourglass_bottom,
+                                            Colors.orange,
+                                          )
+                                          .animate()
+                                          .fadeIn(
+                                            delay: 600.ms,
+                                            duration: 600.ms,
+                                          )
+                                          .slideY(begin: 0.2, end: 0),
                                 ),
                                 SizedBox(width: 3.w),
                                 Expanded(
-                                  child: _buildStatCard(
-                                    context,
-                                    'Cancelled',
-                                    '${orderSummary.cancelledCount}',
-                                    Icons.close,
-                                    Colors.red,
-                                  )
-                                      .animate()
-                                      .fadeIn(delay: 650.ms, duration: 600.ms)
-                                      .slideY(begin: 0.2, end: 0),
+                                  child:
+                                      _buildStatCard(
+                                            context,
+                                            l10n.homeCancelled,
+                                            '${orderSummary.cancelledCount}',
+                                            Icons.close,
+                                            Colors.red,
+                                          )
+                                          .animate()
+                                          .fadeIn(
+                                            delay: 650.ms,
+                                            duration: 600.ms,
+                                          )
+                                          .slideY(begin: 0.2, end: 0),
                                 ),
                               ],
                             ),
@@ -450,117 +430,117 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Recommended For You',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            )
+                                  l10n.homeRecommended,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )
                                 .animate()
-                                .fadeIn(
-                                    delay: 700.ms, duration: 600.ms)
+                                .fadeIn(delay: 700.ms, duration: 600.ms)
                                 .slideX(
-                                    begin: -0.1,
-                                    end: 0,
-                                    curve: Curves.easeOutQuad),
+                                  begin: -0.1,
+                                  end: 0,
+                                  curve: Curves.easeOutQuad,
+                                ),
                             SizedBox(height: 2.h),
                             Container(
-                              padding: EdgeInsets.all(4.w),
-                              decoration: BoxDecoration(
-                                color: theme.cardColor,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    blurRadius: 15,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                children: [
-                                  ClipRRect(
-                                    borderRadius:
-                                        BorderRadius.circular(15),
-                                    child: Image.network(
-                                      recommendedFood.foodimage,
-                                      height: 20.h,
-                                      width: double.infinity,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (context, error,
-                                          stackTrace) {
-                                        return Container(
-                                          height: 20.h,
-                                          color: AppColors.primary
-                                              .withOpacity(0.1),
-                                          child: Center(
-                                            child: Icon(
-                                              Icons.image_not_supported,
-                                              color: AppColors.primary,
-                                              size: 10.w,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  SizedBox(height: 2.h),
-                                  Text(
-                                    recommendedFood.foodname,
-                                    style: textTheme.bodyLarge?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 12.sp,
-                                    ),
-                                  ),
-                                  SizedBox(height: 0.5.h),
-                                  Text(
-                                    recommendedFood.fooddescription,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: AppColors.muted,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  SizedBox(height: 1.5.h),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        '₹${recommendedFood.cost}',
-                                        style: textTheme.titleSmall?.copyWith(
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 3.w,
-                                          vertical: 1.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primary,
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                        ),
-                                        child: Text(
-                                          'Add',
-                                          style: textTheme.bodySmall?.copyWith(
-                                            color: AppColors.white,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
+                                  padding: EdgeInsets.all(4.w),
+                                  decoration: BoxDecoration(
+                                    color: theme.cardColor,
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.1),
+                                        blurRadius: 15,
+                                        offset: const Offset(0, 6),
                                       ),
                                     ],
                                   ),
-                                ],
-                              ),
-                            )
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(15),
+                                        child: Image.network(
+                                          recommendedFood.foodimage,
+                                          height: 20.h,
+                                          width: double.infinity,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) {
+                                                return Container(
+                                                  height: 20.h,
+                                                  color: AppColors.primary
+                                                      .withOpacity(0.1),
+                                                  child: Center(
+                                                    child: Icon(
+                                                      Icons.image_not_supported,
+                                                      color: AppColors.primary,
+                                                      size: 10.w,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                        ),
+                                      ),
+                                      SizedBox(height: 2.h),
+                                      Text(
+                                        recommendedFood.foodname,
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12.sp,
+                                        ),
+                                      ),
+                                      SizedBox(height: 0.5.h),
+                                      Text(
+                                        recommendedFood.fooddescription,
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: AppColors.muted,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      SizedBox(height: 1.5.h),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            '₹${recommendedFood.cost}',
+                                            style: textTheme.titleSmall
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.bold,
+                                                  color: AppColors.primary,
+                                                ),
+                                          ),
+                                          Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 3.w,
+                                              vertical: 1.h,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primary,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: Text(
+                                              l10n.homeAdd,
+                                              style: textTheme.bodySmall
+                                                  ?.copyWith(
+                                                    color: AppColors.white,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                )
                                 .animate()
-                                .fadeIn(
-                                    delay: 750.ms, duration: 600.ms)
+                                .fadeIn(delay: 750.ms, duration: 600.ms)
                                 .slideY(begin: 0.2, end: 0),
                             SizedBox(height: 4.h),
                           ],
@@ -571,31 +551,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Top Menu Item',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            )
+                                  l10n.homeTopMenuItem,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )
                                 .animate()
-                                .fadeIn(
-                                    delay: 800.ms, duration: 600.ms)
+                                .fadeIn(delay: 800.ms, duration: 600.ms)
                                 .slideX(
-                                    begin: -0.1,
-                                    end: 0,
-                                    curve: Curves.easeOutQuad),
+                                  begin: -0.1,
+                                  end: 0,
+                                  curve: Curves.easeOutQuad,
+                                ),
                             SizedBox(height: 2.h),
                             _buildMenuCard(
-                              context,
-                              theme,
-                              highlyOrderedFoods[0].foodname,
-                              highlyOrderedFoods[0].foodcategory,
-                              '₹${highlyOrderedFoods[0].cost}',
-                              highlyOrderedFoods[0].totalOrdered,
-                            )
+                                  context,
+                                  theme,
+                                  highlyOrderedFoods[0].foodname,
+                                  highlyOrderedFoods[0].foodcategory,
+                                  '₹${highlyOrderedFoods[0].cost}',
+                                  highlyOrderedFoods[0].totalOrdered,
+                                )
                                 .animate()
-                                .fadeIn(
-                                    delay: 850.ms, duration: 600.ms)
+                                .fadeIn(delay: 850.ms, duration: 600.ms)
                                 .slideY(begin: 0.2, end: 0),
                             SizedBox(height: 4.h),
                           ],
@@ -606,112 +585,126 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'More Menu Items',
-                              style: textTheme.titleMedium?.copyWith(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            )
+                                  l10n.homeMoreMenuItems,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                )
                                 .animate()
-                                .fadeIn(
-                                    delay: 900.ms, duration: 600.ms)
+                                .fadeIn(delay: 900.ms, duration: 600.ms)
                                 .slideX(
-                                    begin: -0.1,
-                                    end: 0,
-                                    curve: Curves.easeOutQuad),
+                                  begin: -0.1,
+                                  end: 0,
+                                  curve: Curves.easeOutQuad,
+                                ),
                             SizedBox(height: 2.h),
-                              ...menuFoods.asMap().entries.map((entry) {
+                            ...menuFoods.asMap().entries.map((entry) {
                               final index = entry.key;
                               final food = entry.value;
                               return Container(
-                                margin: EdgeInsets.only(bottom: 2.h),
-                                padding: EdgeInsets.all(3.w),
-                                decoration: BoxDecoration(
-                                  color: theme.cardColor,
-                                  borderRadius: BorderRadius.circular(15),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.05),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 15.w,
-                                      height: 15.w,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.primary
-                                            .withOpacity(0.1),
-                                        borderRadius:
-                                            BorderRadius.circular(12),
-                                      ),
-                                      child: Icon(
-                                        Icons.fastfood,
-                                        color: AppColors.primary,
-                                        size: 6.w,
-                                      ),
-                                    ),
-                                    SizedBox(width: 3.w),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            food.foodname,
-                                            style: textTheme.bodyLarge
-                                                ?.copyWith(
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                            maxLines: 1,
-                                            overflow:
-                                                TextOverflow.ellipsis,
-                                          ),
-                                          SizedBox(height: 0.5.h),
-                                          Text(
-                                            food.foodcategory,
-                                            style: textTheme.bodySmall
-                                                ?.copyWith(
-                                              color: AppColors.muted,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(width: 2.w),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Text(
-                                          '₹${food.cost}',
-                                          style: textTheme.titleSmall
-                                              ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                            color: AppColors.primary,
-                                          ),
-                                        ),
-                                        SizedBox(height: 0.5.h),
-                                        Text(
-                                          '${food.totalOrdered}x',
-                                          style: textTheme.bodySmall
-                                              ?.copyWith(
-                                            color: AppColors.muted,
-                                          ),
+                                    margin: EdgeInsets.only(bottom: 2.h),
+                                    padding: EdgeInsets.all(3.w),
+                                    decoration: BoxDecoration(
+                                      color: theme.cardColor,
+                                      borderRadius: BorderRadius.circular(15),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.05),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 3),
                                         ),
                                       ],
                                     ),
-                                  ],
-                                ),
-                              )
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 15.w,
+                                          height: 15.w,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primary
+                                                .withOpacity(0.1),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.fastfood,
+                                            color: AppColors.primary,
+                                            size: 6.w,
+                                          ),
+                                        ),
+                                        SizedBox(width: 3.w),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                food.foodname,
+                                                style: textTheme.bodyLarge
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              SizedBox(height: 0.5.h),
+                                              Text(
+                                                food.foodcategory,
+                                                style: textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      color: AppColors.muted,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        SizedBox(width: 2.w),
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Text(
+                                              '₹${food.cost}',
+                                              style: textTheme.titleSmall
+                                                  ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: AppColors.primary,
+                                                  ),
+                                            ),
+                                            SizedBox(height: 1.h),
+                                            Container(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: 3.w,
+                                                vertical: 0.8.h,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.primary,
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: Text(
+                                                l10n.homeAdd,
+                                                style: textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      color: AppColors.white,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  )
                                   .animate()
                                   .fadeIn(
-                                      delay:
-                                          (950 + index * 50).toDouble().ms,
-                                      duration: 600.ms)
+                                    delay: (950 + index * 50).toDouble().ms,
+                                    duration: 600.ms,
+                                  )
                                   .slideY(begin: 0.2, end: 0);
                             }).toList(),
                             SizedBox(height: 4.h),
@@ -757,7 +750,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         SizedBox(height: 3.h),
                         Text(
-                          'Loading your orders...',
+                          l10n.homeLoadingOrders,
                           style: textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -778,10 +771,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 padding: EdgeInsets.all(3.w),
                 decoration: BoxDecoration(
                   color: Colors.red.withOpacity(0.1),
-                  border: Border.all(
-                    color: Colors.red[400]!,
-                    width: 1.5,
-                  ),
+                  border: Border.all(color: Colors.red[400]!, width: 1.5),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -794,7 +784,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     SizedBox(width: 2.w),
                     Expanded(
                       child: Text(
-                        homeState.errorMessage ?? 'An error occurred',
+                        homeState.errorMessage ?? l10n.homeError,
                         style: textTheme.bodySmall?.copyWith(
                           color: Colors.red[400],
                           fontWeight: FontWeight.w600,
@@ -1121,10 +1111,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       decoration: BoxDecoration(
         color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: color.withOpacity(0.3),
-          width: 1,
-        ),
+        border: Border.all(color: color.withOpacity(0.3), width: 1),
       ),
       child: Column(
         children: [
@@ -1140,9 +1127,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           SizedBox(height: 0.5.h),
           Text(
             label,
-            style: textTheme.bodySmall?.copyWith(
-              color: color.withOpacity(0.8),
-            ),
+            style: textTheme.bodySmall?.copyWith(color: color.withOpacity(0.8)),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -1235,15 +1220,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
               Container(
-                padding: EdgeInsets.all(2.5.w),
+                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.2.h),
                 decoration: BoxDecoration(
                   color: AppColors.primary,
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  Icons.add_shopping_cart,
-                  color: AppColors.white,
-                  size: 5.w,
+                child: Text(
+                  AppLocalizations.of(context)!.homeAdd,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

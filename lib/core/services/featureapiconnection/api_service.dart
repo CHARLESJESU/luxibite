@@ -59,5 +59,118 @@ class ApiService {
 			rethrow;
 		}
 	}
+
+	Future<Response> getOrders({required String userCode}) async {
+		try {
+			final url = '${ApiUrl.baseUrl}/api/Myfuture/user/$userCode/orders';
+			appLogger.d('Orders API URL: $url');
+			final response = await _dio.get(url);
+			appLogger.d('Orders API Response status: ${response.statusCode}');
+			return response;
+		} catch (e) {
+			appLogger.e('Orders API Error', error: e);
+			rethrow;
+		}
+	}
+
+	Future<Response> getFoodDetails({required String restaurantCode, required String foodCode}) async {
+		try {
+			final url = '${ApiUrl.baseUrl}/api/Myfuture/$restaurantCode/fooddetails/$foodCode';
+			appLogger.d('Food Details API URL: $url');
+			final response = await _dio.get(url);
+			appLogger.d('Food Details API Response: ${response.data}');
+			return response;
+		} catch (e) {
+			appLogger.e('Food Details API Error', error: e);
+			rethrow;
+		}
+	}
+
+	Future<Response> getUserDetails({required String userCode}) async {
+		try {
+			final url = '${ApiUrl.baseUrl}/api/Myfuture/user/$userCode/details';
+			appLogger.d('User Details API URL: $url');
+			final response = await _dio.get(url);
+			appLogger.d('User Details API Response: ${response.data}');
+			return response;
+		} catch (e) {
+			appLogger.e('User Details API Error', error: e);
+			rethrow;
+		}
+	}
+
+	Future<Response> getRestaurantDetails({required String restaurantCode}) async {
+		try {
+			final url = '${ApiUrl.baseUrl}/api/Myfuture/restaurant/$restaurantCode/restaurantdetails';
+			appLogger.d('Restaurant Details API URL: $url');
+			final response = await _dio.get(url);
+			appLogger.d('Restaurant Details API Response: ${response.data}');
+			return response;
+		} catch (e) {
+			appLogger.e('Restaurant Details API Error', error: e);
+			rethrow;
+		}
+	}
+
+	Future<Response> updateLinkedRestaurantCode({required String userCode, String? restaurantCode}) async {
+		try {
+			final url = '${ApiUrl.baseUrl}/api/Myfuture/user/$userCode/linkedrestaurantcode';
+			final payload = {'restaurantCode': restaurantCode};
+			appLogger.d('Update Linked Restaurant API URL: $url');
+			appLogger.d('Update Linked Restaurant Payload: $payload');
+			final response = await _dio.put(url, data: payload);
+			appLogger.d('Update Linked Restaurant Response: ${response.data}');
+			return response;
+		} catch (e) {
+			appLogger.e('Update Linked Restaurant API Error', error: e);
+			rethrow;
+		}
+	}
+
+	Future<Response> getAdminRestaurantDetails() async {
+		try {
+			final url = '${ApiUrl.baseUrl}/api/Myfuture/adminrestaurantdetails';
+			appLogger.d('Admin Restaurant Details API URL: $url');
+			final response = await _dio.get(url);
+			appLogger.d('Admin Restaurant Details API Response: ${response.data}');
+			return response;
+		} catch (e) {
+			appLogger.e('Admin Restaurant Details API Error', error: e);
+			rethrow;
+		}
+	}
+
+	Future<Response> placeOrder({
+		required String userCode,
+		required String restaurantCode,
+		required List<Map<String, dynamic>> items,
+		required double totalAmount,
+		required Map<String, dynamic> deliveryAddress,
+		required String orderStatus,
+		required String deliveredDate,
+		required String deliveredTime,
+	}) async {
+		try {
+			final url = '${ApiUrl.baseUrl}/api/Myfuture/placeorder';
+			final payload = {
+				'userCode': userCode,
+				'restaurantCode': restaurantCode,
+				'items': items,
+				'totalAmount': totalAmount,
+				'deliveryAddress': deliveryAddress,
+				'orderStatus': orderStatus,
+				'deliveredDate': deliveredDate,
+				'deliveredTime': deliveredTime,
+			};
+			appLogger.d('Place Order API URL: $url');
+			appLogger.d('Place Order API Payload: $payload');
+			final response = await _dio.post(url, data: payload);
+			appLogger.d('Place Order API Response: ${response.data}');
+			return response;
+		} catch (e) {
+			appLogger.e('Place Order API Error', error: e);
+			rethrow;
+		}
+	}
 }
 
