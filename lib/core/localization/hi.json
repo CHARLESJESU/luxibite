@@ -65,6 +65,8 @@
     "homeConfirmLogoutMessage": "क्या आप वाकई लॉगआउट करना चाहते हैं?",
     "homeCancel": "रद्द करें",
     "loginSuccessMessage": "स्वागत है! लॉगिन सफल रहा।",
+    "signUpSuccessMessage": "सत्यापन सफल! खाता बन गया है।",
+    "adminSignUpSuccessMessage": "व्यवस्थापक खाता सफलतापूर्वक बनाया गया।",
     "settingsTitle": "सेटिंग्स",
     "settingsTheme": "थीम",
     "settingsLanguage": "भाषा",

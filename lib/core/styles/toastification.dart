@@ -26,8 +26,26 @@ abstract class AppToast {
 
   static EdgeInsets get _padding =>
       EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.6.h);
-  static EdgeInsets get _margin =>
-      EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h);
+
+  /// Dynamic margin calculation to respect SafeArea and avoid status bar overlap.
+  static EdgeInsets _getMargin(BuildContext context, ToastPosition position) {
+    final double topPadding = MediaQuery.of(context).padding.top;
+    if (position == ToastPosition.top) {
+      // If topPadding is 0 (e.g. status bar hidden), use a sensible default like 5.h
+      return EdgeInsets.only(
+        top: topPadding > 0 ? topPadding + 1.h : 6.h,
+        left: 4.w,
+        right: 4.w,
+        bottom: 1.h,
+      );
+    }
+    return EdgeInsets.only(
+      bottom: 4.h,
+      left: 4.w,
+      right: 4.w,
+      top: 1.h,
+    );
+  }
 
   static List<BoxShadow> _shadow(Color color) => [
     BoxShadow(
@@ -68,7 +86,7 @@ abstract class AppToast {
       fontWeight: FontWeight.w600,
       borderRadius: _borderRadius,
       padding: _padding,
-      margin: _margin,
+      margin: _getMargin(context, position),
       border: Border.all(color: successColor.withOpacity(0.4), width: 1.2),
       boxShadow: _shadow(successColor),
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -105,7 +123,7 @@ abstract class AppToast {
       fontWeight: FontWeight.w600,
       borderRadius: _borderRadius,
       padding: _padding,
-      margin: _margin,
+      margin: _getMargin(context, position),
       border: Border.all(color: errorColor.withOpacity(0.4), width: 1.2),
       boxShadow: _shadow(errorColor),
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -144,7 +162,7 @@ abstract class AppToast {
       fontWeight: FontWeight.w600,
       borderRadius: _borderRadius,
       padding: _padding,
-      margin: _margin,
+      margin: _getMargin(context, position),
       border: Border.all(color: networkColor.withOpacity(0.45), width: 1.2),
       boxShadow: _shadow(networkColor),
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -182,7 +200,7 @@ abstract class AppToast {
       fontWeight: FontWeight.w600,
       borderRadius: _borderRadius,
       padding: _padding,
-      margin: _margin,
+      margin: _getMargin(context, position),
       border: Border.all(color: infoColor.withOpacity(0.4), width: 1.2),
       boxShadow: _shadow(infoColor),
       crossAxisAlignment: CrossAxisAlignment.center,

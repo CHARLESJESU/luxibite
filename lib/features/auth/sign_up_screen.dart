@@ -109,7 +109,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     // Listen for auth state changes
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next is AuthSuccess) {
-        AppToast.success(context, 'Verification successful! Account created.');
+        AppToast.success(context, l10n.signUpSuccessMessage);
         context.go('/auth'); // Go back to login
       } else if (next is AuthFailure) {
         AppToast.failure(context, next.message);

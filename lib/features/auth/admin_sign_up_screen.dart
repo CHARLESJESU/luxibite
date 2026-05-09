@@ -108,7 +108,7 @@ class _AdminSignUpScreenState extends ConsumerState<AdminSignUpScreen> {
 
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next is AuthSuccess) {
-        AppToast.success(context, 'Admin account created successfully.');
+        AppToast.success(context, l10n.adminSignUpSuccessMessage);
         context.go('/auth');
       } else if (next is AuthFailure) {
         AppToast.failure(context, next.message);

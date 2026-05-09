@@ -65,6 +65,8 @@
     "homeConfirmLogoutMessage": "நீங்கள் நிச்சயமாக வெளியேற விரும்புகிறீர்களா?",
     "homeCancel": "ரத்து செய்",
     "loginSuccessMessage": "மீண்டும் வரவேற்கிறோம்! உள்நுழைவு வெற்றிகரமானது.",
+    "signUpSuccessMessage": "சரிபார்ப்பு வெற்றிகரமாக முடிந்தது! கணக்கு உருவாக்கப்பட்டது.",
+    "adminSignUpSuccessMessage": "நிர்வாகி கணக்கு வெற்றிகரமாக உருவாக்கப்பட்டது.",
     "settingsTitle": "அமைப்புகள்",
     "settingsTheme": "தீம்",
     "settingsLanguage": "மொழி",

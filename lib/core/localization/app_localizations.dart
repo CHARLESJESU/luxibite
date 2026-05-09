@@ -107,6 +107,10 @@ class AppLocalizations {
   String get homeCancel => _localizedStrings['homeCancel'] ?? '';
   String get loginSuccessMessage =>
       _localizedStrings['loginSuccessMessage'] ?? '';
+  String get signUpSuccessMessage =>
+      _localizedStrings['signUpSuccessMessage'] ?? '';
+  String get adminSignUpSuccessMessage =>
+      _localizedStrings['adminSignUpSuccessMessage'] ?? '';
 
   // Settings Screen
   String get settingsTitle => _localizedStrings['settingsTitle'] ?? '';

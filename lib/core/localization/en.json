@@ -65,6 +65,8 @@
     "homeConfirmLogoutMessage": "Are you sure you want to logout?",
     "homeCancel": "Cancel",
     "loginSuccessMessage": "Welcome back! Login successful.",
+    "signUpSuccessMessage": "Verification successful! Account created.",
+    "adminSignUpSuccessMessage": "Admin account created successfully.",
     "settingsTitle": "Settings",
     "settingsTheme": "Theme",
     "settingsLanguage": "Language",
