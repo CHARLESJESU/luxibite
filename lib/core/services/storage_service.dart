@@ -51,6 +51,12 @@ class StorageService {
     }
   }
 
+  Future<String?> getUserCode() async {
+    final userData = await get();
+    final dynamic usercode = userData?['usercode'];
+    return usercode?.toString();
+  }
+
   // Delete all stored user data
   Future<void> delete() async {
     try {

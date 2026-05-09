@@ -6,6 +6,7 @@ import '../../core/localization/app_localizations.dart';
 import '../../core/styles/toastification.dart';
 import 'auth_controller.dart';
 import 'auth_state.dart';
+import '../userside/profile/restaurant_select_screen.dart';
 import 'widgets/index.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
@@ -47,7 +48,53 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next is AuthSuccess) {
         AppToast.success(context, localizations.loginSuccessMessage);
-        context.go('/home');
+
+        // Inspect response data
+        final data = next.data;
+        bool isRestaurantOwner = false;
+        String? linked;
+        String userCode = '';
+        try {
+          if (data is Map) {
+            final resp = data['responseData'] ?? data;
+            if (resp is Map) {
+              isRestaurantOwner =
+                  resp['isrestaurentowner'] == true ||
+                  resp['isRestaurentOwner'] == true;
+              linked =
+                  (resp['linkedrestaurantcode'] ?? resp['linkedRestaurantCode'])
+                      ?.toString();
+              userCode =
+                  (resp['usercode'] ?? resp['userCode'])?.toString() ?? '';
+            }
+          }
+        } catch (_) {
+          linked = null;
+        }
+
+        final hasLinked =
+            linked != null &&
+            linked.isNotEmpty &&
+            linked != '0' &&
+            linked.toLowerCase() != 'null';
+
+        if (isRestaurantOwner) {
+          if (hasLinked) {
+            context.go('/admin');
+          } else {
+            context.go('/admin-restaurant-select', extra: userCode);
+          }
+          return;
+        }
+
+        if (hasLinked) {
+          context.go('/home');
+        } else {
+          // Navigate to restaurant selection so user links a restaurant
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const RestaurantSelectScreen()),
+          );
+        }
       } else if (next is AuthFailure) {
         AppToast.failure(context, next.message);
       }
@@ -103,6 +150,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 child: Text(
                   localizations.forgotPassword,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 13.5.sp,
                     color: Theme.of(context).colorScheme.secondary,
                     fontWeight: FontWeight.w600,
                   ),
@@ -117,13 +165,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 children: [
                   Text(
                     localizations.noAccount,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(fontSize: 13.sp),
                   ),
                   GestureDetector(
                     onTap: () => context.push('/signup'),
                     child: Text(
                       localizations.signUp,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 13.5.sp,
                         color: Theme.of(context).colorScheme.secondary,
                         fontWeight: FontWeight.bold,
                       ),

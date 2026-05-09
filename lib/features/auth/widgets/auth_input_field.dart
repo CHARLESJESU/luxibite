@@ -36,7 +36,7 @@ class AuthInputField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: textTheme.labelLarge),
+          Text(label, style: textTheme.labelLarge?.copyWith(fontSize: 13.5.sp)),
           SizedBox(height: 1.h),
           Container(
             decoration: BoxDecoration(
@@ -50,7 +50,7 @@ class AuthInputField extends StatelessWidget {
             ),
             child: TextField(
               controller: controller,
-              style: textTheme.bodyLarge,
+              style: textTheme.bodyLarge?.copyWith(fontSize: 13.5.sp),
               keyboardType: keyboardType,
               inputFormatters: inputFormatters,
               maxLength: maxLength,
@@ -62,7 +62,7 @@ class AuthInputField extends StatelessWidget {
                       : Colors.black38,
                 ),
                 hintText: hintText,
-                hintStyle: const TextStyle(color: Colors.grey),
+                hintStyle: TextStyle(color: Colors.grey, fontSize: 13.sp),
                 border: InputBorder.none,
                 counterText: showCounter ? null : '',
                 contentPadding: EdgeInsets.symmetric(vertical: 2.h),

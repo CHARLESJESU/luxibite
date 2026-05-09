@@ -81,6 +81,7 @@ class AuthGradientHeader extends ConsumerWidget {
                     subtitle,
                     textAlign: TextAlign.center,
                     style: textTheme.titleMedium?.copyWith(
+                      fontSize: 13.5.sp,
                       color: Colors.white70,
                     ),
                   ),
@@ -216,7 +217,7 @@ class _LanguageButton extends StatelessWidget {
           text,
           style: TextStyle(
             color: Colors.white,
-            fontSize: 8.sp,
+            fontSize: 10.sp,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),

@@ -98,6 +98,7 @@ class AppLocalizations {
   String get homeProfile => _localizedStrings['homeProfile'] ?? '';
   String get homeSettings => _localizedStrings['homeSettings'] ?? '';
   String get homeLogout => _localizedStrings['homeLogout'] ?? '';
+  String get homeProcessingOrders => _localizedStrings['homeProcessingOrders'] ?? '';
   String get splashLoading => _localizedStrings['splashLoading'] ?? '';
   String get homeConfirmLogoutTitle =>
       _localizedStrings['homeConfirmLogoutTitle'] ?? '';
@@ -159,11 +160,99 @@ class AppLocalizations {
   String get forgotPasswordSuccess =>
       _localizedStrings['forgotPasswordSuccess'] ?? '';
 
-  String? get alreadyHaveAccount => null;
+  String get alreadyHaveAccount => _localizedStrings['alreadyHaveAccount'] ?? '';
 
-  String? get login => null;
+  String get login => _localizedStrings['login'] ?? '';
 
   // Generic getter
+    String get checkoutTitle => _localizedStrings['checkoutTitle'] ?? '';
+  String get checkoutDeliveryAddress => _localizedStrings['checkoutDeliveryAddress'] ?? '';
+  String get checkoutPaymentMethod => _localizedStrings['checkoutPaymentMethod'] ?? '';
+  String get checkoutOrderReview => _localizedStrings['checkoutOrderReview'] ?? '';
+  String get checkoutDeliveryTo => _localizedStrings['checkoutDeliveryTo'] ?? '';
+  String get checkoutOrderPlaced => _localizedStrings['checkoutOrderPlaced'] ?? '';
+  String get checkoutContinue => _localizedStrings['checkoutContinue'] ?? '';
+  String get checkoutBack => _localizedStrings['checkoutBack'] ?? '';
+  String get checkoutAddress => _localizedStrings['checkoutAddress'] ?? '';
+  String get checkoutPayment => _localizedStrings['checkoutPayment'] ?? '';
+  String get checkoutConfirm => _localizedStrings['checkoutConfirm'] ?? '';
+  String get homeOrderSummary => _localizedStrings['homeOrderSummary'] ?? '';
+  String get homeTotalOrders => _localizedStrings['homeTotalOrders'] ?? '';
+  String get homeTotalSpent => _localizedStrings['homeTotalSpent'] ?? '';
+  String get homeDelivered => _localizedStrings['homeDelivered'] ?? '';
+  String get homeProcessing => _localizedStrings['homeProcessing'] ?? '';
+  String get homeCancelled => _localizedStrings['homeCancelled'] ?? '';
+  String get homeRecommended => _localizedStrings['homeRecommended'] ?? '';
+  String get homeTopMenuItem => _localizedStrings['homeTopMenuItem'] ?? '';
+  String get homeMoreMenuItems => _localizedStrings['homeMoreMenuItems'] ?? '';
+  String get homeLoadingOrders => _localizedStrings['homeLoadingOrders'] ?? '';
+  String get homeError => _localizedStrings['homeError'] ?? '';
+  String get cartCancel => _localizedStrings['cartCancel'] ?? '';
+  String get cartClear => _localizedStrings['cartClear'] ?? '';
+  String get cartClearTitle => _localizedStrings['cartClearTitle'] ?? '';
+  String get cartClearMessage => _localizedStrings['cartClearMessage'] ?? '';
+  String get cartCheckout => _localizedStrings['cartCheckout'] ?? '';
+  String get menuBucket => _localizedStrings['menuBucket'] ?? '';
+  String get menuBucketEmpty => _localizedStrings['menuBucketEmpty'] ?? '';
+  String get menuNoItems => _localizedStrings['menuNoItems'] ?? '';
+  String get restSelectTitle => _localizedStrings['restSelectTitle'] ?? '';
+  String get restNoFound => _localizedStrings['restNoFound'] ?? '';
+  String get restDetailTitle => _localizedStrings['restDetailTitle'] ?? '';
+  String get restLinkAnother => _localizedStrings['restLinkAnother'] ?? '';
+  String get restUnlink => _localizedStrings['restUnlink'] ?? '';
+  String get restNoLinked => _localizedStrings['restNoLinked'] ?? '';
+  String get restNoAddress => _localizedStrings['restNoAddress'] ?? '';
+  String get profileName => _localizedStrings['profileName'] ?? '';
+  String get profileEmail => _localizedStrings['profileEmail'] ?? '';
+  String get profilePhone => _localizedStrings['profilePhone'] ?? '';
+  String get profileAddress => _localizedStrings['profileAddress'] ?? '';
+  String get profileNoAddress => _localizedStrings['profileNoAddress'] ?? '';
+
+    String get homeGuest => _localizedStrings['homeGuest'] ?? '';
+  String get homeRestaurant => _localizedStrings['homeRestaurant'] ?? '';
+  String get homeHi => _localizedStrings['homeHi'] ?? '';
+  String get homeOrderPrefix => _localizedStrings['homeOrderPrefix'] ?? '';
+  String get homeItemsPrefix => _localizedStrings['homeItemsPrefix'] ?? '';
+  String get homeAdd => _localizedStrings['homeAdd'] ?? '';
+
+    String get menuSearchHint => _localizedStrings['menuSearchHint'] ?? '';
+  String get menuTitle => _localizedStrings['menuTitle'] ?? '';
+  String get menuSmartSearch => _localizedStrings['menuSmartSearch'] ?? '';
+  String get orderFilterAll => _localizedStrings['orderFilterAll'] ?? '';
+  String get orderFilterDelivered => _localizedStrings['orderFilterDelivered'] ?? '';
+  String get orderFilterPending => _localizedStrings['orderFilterPending'] ?? '';
+  String get orderFilterProcessing => _localizedStrings['orderFilterProcessing'] ?? '';
+  String get orderFilterCancelled => _localizedStrings['orderFilterCancelled'] ?? '';
+  String get orderNoOrdersYet => _localizedStrings['orderNoOrdersYet'] ?? '';
+  String get orderHistoryEmptyDesc => _localizedStrings['orderHistoryEmptyDesc'] ?? '';
+  String get orderStatusOrdered => _localizedStrings['orderStatusOrdered'] ?? '';
+  String get orderViewDetails => _localizedStrings['orderViewDetails'] ?? '';
+  String get orderHistoryTitle => _localizedStrings['orderHistoryTitle'] ?? '';
+  String get profileAccount => _localizedStrings['profileAccount'] ?? '';
+  String get profileAppearance => _localizedStrings['profileAppearance'] ?? '';
+  String get profileSupportLegal => _localizedStrings['profileSupportLegal'] ?? '';
+  String get profileSettings => _localizedStrings['profileSettings'] ?? '';
+  String get restAddressLabel => _localizedStrings['restAddressLabel'] ?? '';
+  String get restSearchHint => _localizedStrings['restSearchHint'] ?? '';
+  String get checkoutCheckout => _localizedStrings['checkoutCheckout'] ?? '';
+  String get checkoutNoValidItems => _localizedStrings['checkoutNoValidItems'] ?? '';
+  String get checkoutVerifyAddress => _localizedStrings['checkoutVerifyAddress'] ?? '';
+  String get checkoutDeliveredSoon => _localizedStrings['checkoutDeliveredSoon'] ?? '';
+  String get checkoutMissingDetails => _localizedStrings['checkoutMissingDetails'] ?? '';
+  String get cartEmptyDesc => _localizedStrings['cartEmptyDesc'] ?? '';
+  String get cartOrderPlaced => _localizedStrings['cartOrderPlaced'] ?? '';
+  String get cartOrderSummary => _localizedStrings['cartOrderSummary'] ?? '';
+  String get cartContinue => _localizedStrings['cartContinue'] ?? '';
+  String get cartContinueShopping => _localizedStrings['cartContinueShopping'] ?? '';
+  String get cartEmptyTitle => _localizedStrings['cartEmptyTitle'] ?? '';
+  String get cartDeliveredSoon => _localizedStrings['cartDeliveredSoon'] ?? '';
+  String get cartPlaceOrder => _localizedStrings['cartPlaceOrder'] ?? '';
+
+    String get profilePersonalInfo => _localizedStrings['profilePersonalInfo'] ?? '';
+  String get profileRestaurantDetail => _localizedStrings['profileRestaurantDetail'] ?? '';
+  String get profileNotifications => _localizedStrings['profileNotifications'] ?? '';
+  String get profileAbout => _localizedStrings['profileAbout'] ?? '';
+
   String translate(String key) {
     return _localizedStrings[key] ?? key;
   }

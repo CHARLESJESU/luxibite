@@ -1,0 +1,91 @@
+--- menu\menu_screen.dart ---
+Search for your favorite dishes...
+Menu
+--- order_history\order_history_screen.dart ---
+All
+Cancelled
+Pending
+No Orders Yet
+Your order history will appear here
+View Details
+Processing
+Order History
+Delivered
+--- profile\profile_screen.dart ---
+Support & Legal
+useremail
+Account
+Appearance
+username
+email
+Settings
+userName
+name
+userEmail
+--- profile\personal_info_screen.dart ---
+--- profile\restaurant_detail_screen.dart ---
+linkedrestaurantcode
+buildingNameandstreet
+restaurantName
+area
+country
+Address:
+pincode
+closingTime
+restaurantType
+state
+address
+linkedRestaurantCode
+openingTime
+restaurantcontactNumber
+city
+responseData
+--- profile\restaurant_select_screen.dart ---
+restaurantCode
+restaurantType
+address
+Search by restaurant name or city...
+city
+linkedrestaurantcode
+restaurantName
+responseData
+--- cart\checkout_screen.dart ---
+linkedrestaurantcode
+username
+Continue
+Checkout
+buildingNameandstreet
+No valid food items found for order submission.
+Please verify your delivery address before continuing to payment.
+Delivery To
+userCode
+phone
+Your order will be delivered soon.
+area
+pincode
+userName
+name
+Order Placed!
+Missing user or restaurant details.
+state
+usercode
+phoneNumber
+restaurantCode
+address
+linkedRestaurantCode
+Back
+Delivery Address
+Order Review
+city
+Payment Method
+--- cart\cart_screen.dart ---
+Add some items to get started
+Order Placed!
+Order Summary
+Continue
+Continue Shopping
+Clear all items?
+Your cart is empty
+Your order will be delivered soon
+Are you sure you want to remove all foods from the order summary?
+Place Order
