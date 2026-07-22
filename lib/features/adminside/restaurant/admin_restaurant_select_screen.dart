@@ -7,6 +7,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/featureapiconnection/api_url.dart';
 import '../../../core/styles/logger.dart';
 import '../../../core/styles/toastification.dart';
+import '../../../core/widgets/app_loader.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/featureapiconnection/api_service.dart';
@@ -105,7 +106,7 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
         elevation: 0,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const AppLoader()
           : _restaurants.isEmpty
               ? _buildEmptyState(context)
               : _buildListState(context),

@@ -6,6 +6,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/featureapiconnection/api_service.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/styles/logger.dart';
+import '../../../core/widgets/app_loader.dart';
 
 class RestaurantSelectScreen extends ConsumerStatefulWidget {
   const RestaurantSelectScreen({Key? key}) : super(key: key);
@@ -134,7 +135,7 @@ class _RestaurantSelectScreenState
       Padding(
         padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
         child: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const AppLoader()
             : Column(
                 children: [
                   Container(

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'checkout_screen.dart';
 import '../restaurant/menu_screen.dart';
 
@@ -203,10 +202,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           ),
                         ),
                       ),
-                    )
-                    .animate()
-                    .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
-                    .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad),
+                    ),
               ],
             ),
     );
@@ -232,13 +228,6 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                   size: 12.w,
                   color: AppColors.primary,
                 ),
-              )
-              .animate(onPlay: (c) => c.repeat(reverse: true))
-              .scale(
-                begin: const Offset(1, 1),
-                end: const Offset(1.1, 1.1),
-                duration: 2.seconds,
-                curve: Curves.easeInOutSine,
               ),
           SizedBox(height: 3.h),
           Text(
@@ -380,10 +369,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
               ),
             ],
           ),
-        )
-        .animate()
-        .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
-        .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad);
+        );
   }
 
   Widget _buildSummaryRow(

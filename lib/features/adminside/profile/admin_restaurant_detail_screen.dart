@@ -6,6 +6,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/services/featureapiconnection/api_service.dart';
 import '../../../core/styles/logger.dart';
+import '../../../core/widgets/app_loader.dart';
 import '../restaurant/admin_restaurant_select_screen.dart';
 
 class AdminRestaurantDetailScreen extends ConsumerStatefulWidget {
@@ -211,7 +212,7 @@ class _AdminRestaurantDetailScreenState
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const AppLoader()
           : _hasLinked && _data != null
           ? SingleChildScrollView(
               padding: EdgeInsets.all(5.w),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/styles/text_styles.dart';
 import '../user_chat_controller.dart';
@@ -83,12 +82,7 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
               ],
             ),
           ),
-        ).animate().scale(
-          begin: const Offset(0.8, 0.8),
-          end: const Offset(1.0, 1.0),
-          curve: Curves.easeOutBack,
-          duration: 400.ms,
-        ).fadeIn(),
+        ),
       ),
     );
   }
@@ -218,7 +212,7 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
                 fontSize: 11.sp,
               ),
             ),
-          ).animate().fadeIn(duration: 300.ms),
+          ),
         );
       },
     );

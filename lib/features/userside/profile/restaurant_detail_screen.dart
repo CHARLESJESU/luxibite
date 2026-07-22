@@ -6,6 +6,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/services/featureapiconnection/api_service.dart';
 import '../../../core/styles/logger.dart';
+import '../../../core/widgets/app_loader.dart';
 import 'restaurant_select_screen.dart';
 
 class RestaurantDetailScreen extends ConsumerStatefulWidget {
@@ -21,7 +22,6 @@ class _RestaurantDetailScreenState
   Map<String, dynamic>? _data;
   bool _loading = true;
   bool _hasLinked = false;
-  bool _unlinking = false;
 
   @override
   void initState() {
@@ -94,43 +94,6 @@ class _RestaurantDetailScreenState
     });
   }
 
-  Future<void> _linkAnother() async {
-    final res = await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const RestaurantSelectScreen()));
-    if (res == true) {
-      await _load();
-    }
-  }
-
-  Future<void> _unlink() async {
-    setState(() => _unlinking = true);
-    try {
-      final storage = ref.read(storageServiceProvider);
-      final map = await storage.get() ?? <String, dynamic>{};
-      map['linkedrestaurantcode'] = '0';
-      await storage.save(map);
-
-      // update server-side linked restaurant to null
-      try {
-        final userCode = await storage.getUserCode();
-        if (userCode != null && userCode.isNotEmpty) {
-          final api = ref.read(apiServiceProvider);
-          await api.updateLinkedRestaurantCode(
-            userCode: userCode,
-            restaurantCode: null,
-          );
-        }
-      } catch (e) {
-        appLogger.e('Error unlinking on server', error: e);
-      }
-
-      await _load();
-    } finally {
-      if (mounted) setState(() => _unlinking = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -199,7 +162,7 @@ class _RestaurantDetailScreenState
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const AppLoader()
           : _hasLinked && _data != null
           ? SingleChildScrollView(
               padding: EdgeInsets.all(5.w),
@@ -261,56 +224,6 @@ class _RestaurantDetailScreenState
                         ),
                       ],
                     ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(vertical: 1.8.h),
-                            side: const BorderSide(color: AppColors.primary),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          onPressed: _linkAnother,
-                          child: Text(
-                            l10n.restLinkAnother,
-                            style: const TextStyle(color: AppColors.primary),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 3.w),
-                      Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red[400],
-                            padding: EdgeInsets.symmetric(vertical: 1.8.h),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          onPressed: _unlinking ? null : _unlink,
-                          child: _unlinking
-                              ? SizedBox(
-                                  width: 4.w,
-                                  height: 4.w,
-                                  child: const CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : Text(
-                                  l10n.restUnlink,
-                                  style: const TextStyle(color: Colors.white),
-                                ),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),

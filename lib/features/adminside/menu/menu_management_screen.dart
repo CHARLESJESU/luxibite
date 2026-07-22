@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/widgets/app_loader.dart';
 import '../../userside/menu/models/food_item.dart';
 import '../widgets/admin_drawer.dart';
 import 'menu_management_controller.dart';
@@ -75,9 +75,7 @@ class _MenuManagementScreenState extends ConsumerState<MenuManagementScreen> {
     final theme = Theme.of(context);
 
     if (state.isLoading && state.items == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
+      return const AppLoader();
     }
 
     if (state.errorMessage != null && state.items == null) {
@@ -149,9 +147,7 @@ class _MenuManagementScreenState extends ConsumerState<MenuManagementScreen> {
           itemCount: state.items!.length,
           itemBuilder: (context, index) {
             final item = state.items![index];
-            return _buildItemCard(context, item)
-                .animate()
-                .fadeIn(delay: (index * 50).ms);
+            return _buildItemCard(context, item);
           },
         ),
       );

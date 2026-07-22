@@ -11,7 +11,7 @@ final themeProvider = NotifierProvider<ThemeNotifier, ThemeMode>(
 class ThemeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
-    return ThemeMode.dark; // Default to Dark
+    return ThemeMode.light; // Default to Light
   }
 
   void toggleTheme() {
@@ -22,6 +22,31 @@ class ThemeNotifier extends Notifier<ThemeMode> {
     state = themeMode;
   }
 }
+
+class _NoTransitionsBuilder extends PageTransitionsBuilder {
+  const _NoTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return child;
+  }
+}
+
+const _noAnimationPageTransitionsTheme = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.android: _NoTransitionsBuilder(),
+    TargetPlatform.iOS: _NoTransitionsBuilder(),
+    TargetPlatform.windows: _NoTransitionsBuilder(),
+    TargetPlatform.macOS: _NoTransitionsBuilder(),
+    TargetPlatform.linux: _NoTransitionsBuilder(),
+  },
+);
 
 class AppTheme {
   AppTheme._();
@@ -38,6 +63,7 @@ class AppTheme {
         background: AppColors.background,
       ),
       useMaterial3: true,
+      pageTransitionsTheme: _noAnimationPageTransitionsTheme,
       fontFamily: GoogleFonts.poppins().fontFamily,
       textTheme: GoogleFonts.poppinsTextTheme(
         ThemeData(brightness: Brightness.dark).textTheme,
@@ -66,6 +92,7 @@ class AppTheme {
         outline: AppColors.borderLight,
       ),
       useMaterial3: true,
+      pageTransitionsTheme: _noAnimationPageTransitionsTheme,
       fontFamily: GoogleFonts.poppins().fontFamily,
       textTheme: GoogleFonts.poppinsTextTheme(
         ThemeData(brightness: Brightness.light).textTheme,

@@ -222,6 +222,7 @@
     "orderDetailQuantityPrefix": "அளவு: ",
     "orderDetailReorder": "இந்த உருப்படியை மீண்டும் ஆர்டர் செய்யவும்",
     "orderDetailNoItems": "இந்த ஆர்டருக்கு உருப்படிகள் இல்லை",
+    "orderDetailTotalAmount": "மொத்த தொகை",
     "adminUsers": "பயனர்கள்",
     "adminPanelTitle": "நிர்வாக பலகம்",
     "adminPanelSubtitle": "உங்கள் உணவகத்தை நிர்வகிக்கவும்",

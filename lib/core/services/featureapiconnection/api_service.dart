@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/services/featureapiconnection/api_url.dart';
@@ -362,6 +361,36 @@ class ApiService {
       return response;
     } catch (e) {
       appLogger.e('Delete Food Item API Error', error: e);
+      rethrow;
+    }
+  }
+
+  Future<Response> updateAddress({
+    required String userCode,
+    required String buildingNameandstreet,
+    required String area,
+    required String city,
+    required String state,
+    required String country,
+    required String pincode,
+  }) async {
+    try {
+      final url = ApiUrl.updateAddressUrl(userCode);
+      final payload = {
+        'buildingNameandstreet': buildingNameandstreet,
+        'area': area,
+        'city': city,
+        'state': state,
+        'country': country,
+        'pincode': pincode,
+      };
+      appLogger.d('Update Address API URL: $url');
+      appLogger.d('Update Address API Payload: $payload');
+      final response = await _dio.put(url, data: payload);
+      appLogger.d('Update Address API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      appLogger.e('Update Address API Error', error: e);
       rethrow;
     }
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -191,7 +190,7 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
                 ),
               ],
             ),
-          ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0),
+          ),
         );
       },
     );
@@ -236,9 +235,7 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
                     ),
                   ],
                 ),
-              )
-              .animate(onPlay: (controller) => controller.repeat())
-              .shimmer(duration: 1.5.seconds),
+              ),
     );
   }
 

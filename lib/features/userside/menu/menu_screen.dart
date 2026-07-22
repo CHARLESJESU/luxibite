@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/styles/logger.dart';
+import '../../../core/widgets/app_loader.dart';
 import 'menu_controller.dart' as menu;
 import 'models/food_item.dart';
 import '../restaurant/menu_screen.dart' show MenuItem;
 import '../cart/cart_screen.dart';
+import '../cart/cart_provider.dart';
 
 class MenuScreen extends ConsumerStatefulWidget {
   const MenuScreen({Key? key}) : super(key: key);
@@ -18,51 +20,15 @@ class MenuScreen extends ConsumerStatefulWidget {
 
 class _MenuScreenState extends ConsumerState<MenuScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final Map<String, int> _itemCounts = <String, int>{};
-  final Map<String, FoodItem> _selectedFoodItems = <String, FoodItem>{};
   final Map<String, String> _cartIdToKey = <String, String>{};
 
-  String _itemKey(FoodItem item) {
-    if (item.foodId > 0) return 'id:${item.foodId}';
-    if (item.foodCode.trim().isNotEmpty) return 'code:${item.foodCode.trim()}';
-    return 'fallback:${item.foodName}|${item.foodCategory}|${item.cost}|${item.foodImage}';
-  }
-
-  int get _totalSelectedCount =>
-      _itemCounts.values.fold(0, (sum, qty) => sum + qty);
-
-  void _addToBucket(FoodItem item) {
-    final itemId = _itemKey(item);
-    setState(() {
-      _itemCounts[itemId] = (_itemCounts[itemId] ?? 0) + 1;
-      _selectedFoodItems[itemId] = item;
-    });
-  }
-
-  void _removeFromBucket(FoodItem item) {
-    final itemId = _itemKey(item);
-    final current = _itemCounts[itemId] ?? 0;
-    if (current <= 0) return;
-    setState(() {
-      if (current <= 1) {
-        _itemCounts.remove(itemId);
-        _selectedFoodItems.remove(itemId);
-      } else {
-        _itemCounts[itemId] = current - 1;
-      }
-    });
-  }
-
-  int _quantityForItem(FoodItem item) {
-    return _itemCounts[_itemKey(item)] ?? 0;
-  }
-
   List<MenuItem> _buildCartItems(menu.MenuController controller) {
+    final cart = ref.read(cartProvider);
     final cartItems = <MenuItem>[];
     _cartIdToKey.clear();
-    _itemCounts.forEach((id, qty) {
+    cart.itemCounts.forEach((id, qty) {
       if (qty <= 0) return;
-      final foodItem = _selectedFoodItems[id];
+      final foodItem = cart.items[id];
       if (foodItem == null) return;
       final menuItem = controller.toMenuItem(foodItem);
       menuItem.quantity = qty;
@@ -75,25 +41,15 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   void _syncCartQuantity(MenuItem item, int newQuantity) {
     final key = _cartIdToKey[item.id];
     if (key == null) return;
-    setState(() {
-      if (newQuantity <= 0) {
-        _itemCounts.remove(key);
-        _selectedFoodItems.remove(key);
-      } else {
-        _itemCounts[key] = newQuantity;
-      }
-    });
+    ref.read(cartProvider.notifier).setQuantity(key, newQuantity);
   }
 
   void _syncCartCleared() {
-    setState(() {
-      _itemCounts.clear();
-      _selectedFoodItems.clear();
-    });
+    ref.read(cartProvider.notifier).clear();
   }
 
   void _openOrderSummary(menu.MenuController controller) {
-    if (_totalSelectedCount == 0) return;
+    if (ref.read(cartProvider).totalCount == 0) return;
 
     final cartItems = _buildCartItems(controller);
     Navigator.push(
@@ -130,6 +86,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     final textTheme = theme.textTheme;
     final state = ref.watch(menu.menuControllerProvider);
     final controller = ref.read(menu.menuControllerProvider.notifier);
+    final cart = ref.watch(cartProvider);
+    final totalSelectedCount = cart.totalCount;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -145,14 +103,14 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        onPressed: _totalSelectedCount > 0
+        onPressed: totalSelectedCount > 0
             ? () => _openOrderSummary(controller)
             : null,
         icon: Stack(
           clipBehavior: Clip.none,
           children: [
             const Icon(Icons.shopping_basket_rounded),
-            if (_totalSelectedCount > 0)
+            if (totalSelectedCount > 0)
               Positioned(
                 right: -8,
                 top: -8,
@@ -167,7 +125,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                     minHeight: 20,
                   ),
                   child: Text(
-                    '$_totalSelectedCount',
+                    '$totalSelectedCount',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
@@ -180,7 +138,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           ],
         ),
         label: Text(
-          _totalSelectedCount > 0
+          totalSelectedCount > 0
               ? AppLocalizations.of(context)!.menuBucket
               : AppLocalizations.of(context)!.menuBucketEmpty,
         ),
@@ -282,13 +240,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             // Content
             Expanded(
               child: state.isLoading
-                  ? Center(
-                      child: CircularProgressIndicator(
-                        valueColor: const AlwaysStoppedAnimation<Color>(
-                          AppColors.primary,
-                        ),
-                      ),
-                    )
+                  ? const AppLoader()
                   : state.errorMessage != null
                   ? Center(
                       child: Column(
@@ -357,7 +309,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   ) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
-    final quantity = _quantityForItem(item);
+    final cartNotifier = ref.read(cartProvider.notifier);
+    final quantity =
+        ref.watch(cartProvider).itemCounts[cartNotifier.keyFor(item)] ?? 0;
 
     return Container(
       padding: EdgeInsets.all(2.w),
@@ -435,7 +389,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                               color: Colors.white,
                               size: 16,
                             ),
-                            onPressed: () => _removeFromBucket(item),
+                            onPressed: () => cartNotifier.remove(item),
                           ),
                           SizedBox(
                             width: 7.w,
@@ -456,7 +410,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                               color: Colors.white,
                               size: 16,
                             ),
-                            onPressed: () => _addToBucket(item),
+                            onPressed: () => cartNotifier.add(item),
                           ),
                         ],
                       ),
@@ -469,7 +423,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                         ),
                         minimumSize: Size(28.w, 4.8.h),
                       ),
-                      onPressed: () => _addToBucket(item),
+                      onPressed: () => cartNotifier.add(item),
                       icon: const Icon(Icons.add_shopping_cart, size: 16),
                       label: Text(
                         AppLocalizations.of(context)!.homeAdd,

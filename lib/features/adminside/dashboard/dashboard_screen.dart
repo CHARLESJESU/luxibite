@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_loader.dart';
 import '../../auth/auth_controller.dart';
 import 'dashboard_controller.dart';
 import 'dashboard_model.dart';
@@ -134,15 +134,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         child: Icon(
           chatState.isVisible ? Icons.close : Icons.auto_awesome,
           color: Colors.white,
-        ).animate(target: chatState.isVisible ? 1 : 0).rotate(begin: 0, end: 0.25),
-      ).animate().scale(delay: 1.seconds, duration: 500.ms, curve: Curves.easeOutBack),
+        ),
+      ),
     );
   }
 
   Widget _buildBody(DashboardState state) {
     final theme = Theme.of(context);
     if (state.isLoading && state.analytics == null) {
-      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+      return const AppLoader();
     }
 
     if (state.errorMessage != null && state.analytics == null) {
@@ -181,7 +181,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               _buildInsightsAndSummary(analytics, state),
               SizedBox(height: 4.h),
             ],
-          ).animate().fadeIn(duration: 500.ms),
+          ),
         ),
       );
     }

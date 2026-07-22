@@ -34,4 +34,34 @@ class ProfileController extends Notifier<ProfileState> {
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
   }
+
+  Future<bool> updateAddress({
+    required String buildingNameandstreet,
+    required String area,
+    required String city,
+    required String state,
+    required String country,
+    required String pincode,
+  }) async {
+    final userCode = this.state.profile?.userCode;
+    if (userCode == null || userCode.isEmpty) return false;
+
+    try {
+      final api = ref.read(apiServiceProvider);
+      await api.updateAddress(
+        userCode: userCode,
+        buildingNameandstreet: buildingNameandstreet,
+        area: area,
+        city: city,
+        state: state,
+        country: country,
+        pincode: pincode,
+      );
+      await loadProfile();
+      return true;
+    } catch (e) {
+      appLogger.e('Address update failed', error: e);
+      return false;
+    }
+  }
 }

@@ -222,6 +222,7 @@
     "orderDetailQuantityPrefix": "Quantity: ",
     "orderDetailReorder": "Reorder This Item",
     "orderDetailNoItems": "No items found for this order",
+    "orderDetailTotalAmount": "Total Amount",
     "adminUsers": "Users",
     "adminPanelTitle": "Admin Panel",
     "adminPanelSubtitle": "Manage your restaurant",

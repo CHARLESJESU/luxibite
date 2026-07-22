@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_loader.dart';
 import 'order_history_controller.dart';
 import 'Order%20Detail/order_detail_screen.dart';
 
@@ -88,13 +89,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
           // Orders list
           Expanded(
             child: state.isLoading
-                ? Center(
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
-                      ),
-                    ),
-                  )
+                ? const AppLoader()
                 : state.errorMessage != null
                 ? _buildErrorState(context, textTheme, state.errorMessage!, controller)
                 : state.filteredOrders.isEmpty

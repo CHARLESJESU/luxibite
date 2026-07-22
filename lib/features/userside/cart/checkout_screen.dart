@@ -1,12 +1,12 @@
 import '../../../core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/featureapiconnection/api_service.dart';
 import '../../../core/services/storage_service.dart';
+import '../../../core/widgets/app_loader.dart';
 import '../restaurant/menu_screen.dart';
 
 enum _CheckoutStep { address, payment, confirm }
@@ -213,11 +213,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     color: Colors.green[400],
                     size: 10.w,
                   ),
-                ).animate().scale(
-                  begin: const Offset(0, 0),
-                  end: const Offset(1, 1),
-                  duration: 600.ms,
-                  curve: Curves.easeOutBack,
                 ),
                 SizedBox(height: 2.h),
                 Text(
@@ -296,16 +291,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         centerTitle: true,
       ),
       body: _isLoadingUserData
-          ? const Center(child: CircularProgressIndicator())
+          ? const AppLoader()
           : ListView(
               padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
               children: [
                 _buildStepHeader(theme, textTheme),
                 SizedBox(height: 2.h),
-                AnimatedSwitcher(
-                  duration: 300.ms,
-                  child: _buildCurrentStep(context, textTheme),
-                ),
+                _buildCurrentStep(context, textTheme),
                 SizedBox(height: 2.h),
                 _buildActionButtons(context, textTheme),
               ],
@@ -358,8 +350,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ? AppColors.primary
         : AppColors.muted;
 
-    return AnimatedContainer(
-      duration: 250.ms,
+    return Container(
       padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.8.h),
       decoration: BoxDecoration(
         color: backgroundColor,
@@ -564,8 +555,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: 250.ms,
+      child: Container(
         padding: EdgeInsets.all(4.w),
         decoration: BoxDecoration(
           color: isSelected

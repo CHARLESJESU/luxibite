@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_loader.dart';
 import '../widgets/admin_drawer.dart';
 import 'users_controller.dart';
 import 'users_model.dart';
@@ -91,11 +91,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
       children: [
         _buildSearchBar(),
         if (state.isLoading && state.users == null)
-          const Expanded(
-            child: Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            ),
-          )
+          const Expanded(child: AppLoader())
         else if (state.errorMessage != null && state.users == null)
           Expanded(
             child: Center(
@@ -162,10 +158,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                                 ),
                                 itemBuilder: (context, index) {
                                   final user = state.filteredUsers![index];
-                                  return _buildUserRow(user)
-                                      .animate()
-                                      .fadeIn(delay: (index * 50).ms)
-                                      .slideX(begin: 0.05, end: 0);
+                                  return _buildUserRow(user);
                                 },
                               ),
                       ),

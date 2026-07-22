@@ -222,6 +222,7 @@
     "orderDetailQuantityPrefix": "मात्रा: ",
     "orderDetailReorder": "फिर से ऑर्डर करें",
     "orderDetailNoItems": "इस ऑर्डर के लिए कोई आइटम नहीं मिला",
+    "orderDetailTotalAmount": "कुल राशि",
     "adminUsers": "उपयोगकर्ता",
     "adminPanelTitle": "एडमिन पैनल",
     "adminPanelSubtitle": "अपने रेस्तरां का प्रबंधन करें",

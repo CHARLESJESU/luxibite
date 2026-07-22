@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
@@ -118,24 +117,14 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                       ),
                     ],
                   ),
-                )
-                .animate()
-                .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
-                .slideY(begin: -0.2, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 4.h),
             Text(
                   AppLocalizations.of(context)!.profileAccount,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
-                )
-                .animate()
-                .fadeIn(
-                  delay: 100.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 1.5.h),
             _buildProfileMenuItem(
                   context,
@@ -149,14 +138,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                       ),
                     );
                   },
-                )
-                .animate()
-                .fadeIn(
-                  delay: 150.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 1.h),
             _buildProfileMenuItem(
                   context,
@@ -170,14 +152,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                       ),
                     );
                   },
-                )
-                .animate()
-                .fadeIn(
-                  delay: 200.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 1.h),
             SizedBox(height: 3.h),
             Text(
@@ -185,14 +160,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
-                )
-                .animate()
-                .fadeIn(
-                  delay: 350.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 1.5.h),
             _buildSettingsToggle(
                   context,
@@ -200,60 +168,26 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                   AppLocalizations.of(context)!.profileNotifications,
                   true,
                   (value) {},
-                )
-                .animate()
-                .fadeIn(
-                  delay: 400.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 1.h),
             _buildAppearanceSettings(context, ref)
-                .animate()
-                .fadeIn(
-                  delay: 450.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+,
             SizedBox(height: 3.h),
             Text(
                   AppLocalizations.of(context)!.profileSupportLegal,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
-                )
-                .animate()
-                .fadeIn(
-                  delay: 500.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 1.5.h),
             _buildProfileMenuItem(
                   context,
                   Icons.help_outline,
                   'Help & Support',
                   () {},
-                )
-                .animate()
-                .fadeIn(
-                  delay: 550.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 1.h),
-            _buildProfileMenuItem(context, Icons.info_outline, AppLocalizations.of(context)!.profileAbout, () {})
-                .animate()
-                .fadeIn(
-                  delay: 600.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+            _buildProfileMenuItem(context, Icons.info_outline, AppLocalizations.of(context)!.profileAbout, () {}),
             SizedBox(height: 3.h),
             SizedBox(
                   width: double.infinity,
@@ -275,14 +209,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                       ),
                     ),
                   ),
-                )
-                .animate()
-                .fadeIn(
-                  delay: 650.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 3.h),
           ],
         ),

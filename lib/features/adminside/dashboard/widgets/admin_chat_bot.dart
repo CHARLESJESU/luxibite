@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../chat_controller.dart';
 import '../chat_model.dart';
@@ -82,15 +81,7 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
                       ],
                     ),
                   ),
-                )
-                .animate()
-                .scale(
-                  begin: const Offset(0.8, 0.8),
-                  end: const Offset(1.0, 1.0),
-                  curve: Curves.easeOutBack,
-                  duration: 400.ms,
-                )
-                .fadeIn(),
+                ),
       ),
     );
   }
@@ -225,15 +216,7 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
                         color: isUser ? Colors.white : textColor,
                       ),
                     ),
-                  )
-                  .animate()
-                  .slideX(
-                    begin: isUser ? 0.2 : -0.2,
-                    end: 0,
-                    duration: 300.ms,
-                    curve: Curves.easeOutQuad,
-                  )
-                  .fadeIn(),
+                  ),
         );
       },
     );

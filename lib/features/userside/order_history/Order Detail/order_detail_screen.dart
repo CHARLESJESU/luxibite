@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/widgets/app_loader.dart';
 import '../models/order.dart';
 import 'order_detail_controller.dart';
 
@@ -45,11 +46,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         centerTitle: true,
       ),
       body: state.isFetchingFoodDetails
-          ? Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-              ),
-            )
+          ? const AppLoader()
           : state.errorMessage != null
               ? Center(
                   child: Padding(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
@@ -112,7 +111,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 title: localizations.appTitle,
                 subtitle: localizations.appSubtitle,
                 showBackButton: false,
-              ).animate().fadeIn(duration: 350.ms),
+              ),
 
               SizedBox(height: 4.h),
 
@@ -162,11 +161,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ),
                   ],
                 ),
-              ).animate().fadeIn(delay: 100.ms, duration: 350.ms).slideY(
-                    begin: 0.08,
-                    end: 0,
-                    curve: Curves.easeOut,
-                  ),
+              ),
 
               SizedBox(height: 2.h),
 

@@ -9,6 +9,14 @@ import 'home_state.dart';
 final homeControllerProvider =
 		NotifierProvider<HomeController, HomeState>(HomeController.new);
 
+/// All restaurants available to link, for the home-header switcher dropdown.
+final allRestaurantsProvider = FutureProvider<List<dynamic>>((ref) async {
+	final api = ref.read(apiServiceProvider);
+	final response = await api.getAdminRestaurantDetails();
+	final data = response.data?['responseData'] ?? response.data;
+	return data is List ? data : <dynamic>[];
+});
+
 class HomeController extends Notifier<HomeState> {
 	@override
 	HomeState build() {
@@ -66,5 +74,29 @@ class HomeController extends Notifier<HomeState> {
 
 	Future<void> refreshOrderAnalysis() {
 		return loadOrderAnalysis(forceRefresh: true);
+	}
+
+	/// Switch the linked restaurant: persists locally + server-side, then
+	/// reloads home data so the whole app reflects the new restaurant.
+	Future<void> switchRestaurant(String restaurantCode) async {
+		final storage = ref.read(storageServiceProvider);
+		final map = await storage.get() ?? <String, dynamic>{};
+		map['linkedrestaurantcode'] = restaurantCode;
+		await storage.save(map);
+
+		try {
+			final userCode = await storage.getUserCode();
+			if (userCode != null && userCode.isNotEmpty) {
+				final api = ref.read(apiServiceProvider);
+				await api.updateLinkedRestaurantCode(
+					userCode: userCode,
+					restaurantCode: restaurantCode,
+				);
+			}
+		} catch (e) {
+			appLogger.e('Error switching restaurant on server', error: e);
+		}
+
+		await loadOrderAnalysis(forceRefresh: true);
 	}
 }

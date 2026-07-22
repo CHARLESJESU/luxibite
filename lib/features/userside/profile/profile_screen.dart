@@ -6,11 +6,11 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/styles/app_theme.dart';
 import '../../auth/auth_controller.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'profile_controller.dart';
 import 'personal_info_screen.dart';
 import 'restaurant_detail_screen.dart';
+import 'order_summary_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   final VoidCallback? onBackPressed;
@@ -99,175 +99,115 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                     ],
                   ),
-                )
-                .animate()
-                .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
-                .slideY(begin: -0.2, end: 0, curve: Curves.easeOutQuad),
+                ),
             SizedBox(height: 4.h),
             Text(
-                  AppLocalizations.of(context)!.profileAccount,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.sp,
-                  ),
-                )
-                .animate()
-                .fadeIn(
-                  delay: 100.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+              AppLocalizations.of(context)!.profileAccount,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                fontSize: 12.sp,
+              ),
+            ),
             SizedBox(height: 1.5.h),
             _buildProfileMenuItem(
+              context,
+              Icons.person_outline,
+              AppLocalizations.of(context)!.profilePersonalInfo,
+              () {
+                Navigator.push(
                   context,
-                  Icons.person_outline,
-                  AppLocalizations.of(context)!.profilePersonalInfo,
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const PersonalInfoScreen(),
-                      ),
-                    );
-                  },
-                )
-                .animate()
-                .fadeIn(
-                  delay: 150.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+                  MaterialPageRoute(
+                    builder: (_) => const PersonalInfoScreen(),
+                  ),
+                );
+              },
+            ),
             SizedBox(height: 1.h),
             _buildProfileMenuItem(
+              context,
+              Icons.restaurant_outlined,
+              AppLocalizations.of(context)!.profileRestaurantDetail,
+              () {
+                Navigator.push(
                   context,
-                  Icons.restaurant_outlined,
-                  AppLocalizations.of(context)!.profileRestaurantDetail,
-                  () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const RestaurantDetailScreen(),
-                      ),
-                    );
-                  },
-                )
-                .animate()
-                .fadeIn(
-                  delay: 200.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+                  MaterialPageRoute(
+                    builder: (_) => const RestaurantDetailScreen(),
+                  ),
+                );
+              },
+            ),
             SizedBox(height: 1.h),
-            // removed My Addresses, Payment Methods, Order History; replaced with Restaurant Detail above
+            _buildProfileMenuItem(
+              context,
+              Icons.receipt_long_outlined,
+              AppLocalizations.of(context)!.homeOrderSummary,
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const OrderSummaryScreen(),
+                  ),
+                );
+              },
+            ),
+            SizedBox(height: 1.h),
             SizedBox(height: 3.h),
             Text(
-                  AppLocalizations.of(context)!.profileSettings,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.sp,
-                  ),
-                )
-                .animate()
-                .fadeIn(
-                  delay: 350.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+              AppLocalizations.of(context)!.profileSettings,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                fontSize: 12.sp,
+              ),
+            ),
             SizedBox(height: 1.5.h),
             _buildSettingsToggle(
-                  context,
-                  Icons.notifications_outlined,
-                  AppLocalizations.of(context)!.profileNotifications,
-                  true,
-                  (value) {},
-                )
-                .animate()
-                .fadeIn(
-                  delay: 400.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+              context,
+              Icons.notifications_outlined,
+              AppLocalizations.of(context)!.profileNotifications,
+              true,
+              (value) {},
+            ),
             SizedBox(height: 1.h),
-            _buildAppearanceSettings(context, ref)
-                .animate()
-                .fadeIn(
-                  delay: 450.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+            _buildAppearanceSettings(context, ref),
             SizedBox(height: 3.h),
             Text(
-                  AppLocalizations.of(context)!.profileSupportLegal,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12.sp,
-                  ),
-                )
-                .animate()
-                .fadeIn(
-                  delay: 500.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+              AppLocalizations.of(context)!.profileSupportLegal,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                fontSize: 12.sp,
+              ),
+            ),
             SizedBox(height: 1.5.h),
             _buildProfileMenuItem(
-                  context,
-                  Icons.help_outline,
-                  'Help & Support',
-                  () {},
-                )
-                .animate()
-                .fadeIn(
-                  delay: 550.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+              context,
+              Icons.help_outline,
+              'Help & Support',
+              () {},
+            ),
             SizedBox(height: 1.h),
-            _buildProfileMenuItem(context, Icons.info_outline, AppLocalizations.of(context)!.profileAbout, () {})
-                .animate()
-                .fadeIn(
-                  delay: 600.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
+            _buildProfileMenuItem(context, Icons.info_outline, AppLocalizations.of(context)!.profileAbout, () {}),
             SizedBox(height: 3.h),
             SizedBox(
-                  width: double.infinity,
-                  height: 5.5.h,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red[400],
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      elevation: 4,
-                    ),
-                    onPressed: () => _handleLogout(context, ref),
-                    child: Text(
-                      AppLocalizations.of(context)!.homeLogout,
-                      style: textTheme.bodyLarge?.copyWith(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+              width: double.infinity,
+              height: 5.5.h,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red[400],
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
                   ),
-                )
-                .animate()
-                .fadeIn(
-                  delay: 650.ms,
-                  duration: 600.ms,
-                  curve: Curves.easeOutQuad,
-                )
-                .slideY(begin: 0.2, end: 0, curve: Curves.easeOutQuad),
+                  elevation: 4,
+                ),
+                onPressed: () => _handleLogout(context, ref),
+                child: Text(
+                  AppLocalizations.of(context)!.homeLogout,
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
             SizedBox(height: 3.h),
           ],
         ),

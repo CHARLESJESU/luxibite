@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myfutureapp/core/utils/responsive.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_loader.dart';
 import '../widgets/admin_drawer.dart';
 import 'orders_controller.dart';
 import 'orders_model.dart';
@@ -66,9 +66,7 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
     final theme = Theme.of(context);
 
     if (state.isLoading && state.orders == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
-      );
+      return const AppLoader();
     }
 
     if (state.errorMessage != null && state.orders == null) {
@@ -144,7 +142,7 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
                     context,
                     order,
                     state,
-                  ).animate().fadeIn(delay: (index * 50).ms);
+                  );
                 },
               ),
             ),

@@ -25,4 +25,6 @@ class ApiUrl {
       '$baseUrl/api/Myfuture/$restaurantCode/editreceipy/$foodCode';
   static String deleteFoodItemUrl(String restaurantCode, String foodCode) =>
       '$baseUrl/api/Myfuture/$restaurantCode/deletereceipy/$foodCode';
+  static String updateAddressUrl(String userCode) =>
+      '$baseUrl/api/Myfuture/$userCode/updateaddress';
 }

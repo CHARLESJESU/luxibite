@@ -7,13 +7,15 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/styles/logger.dart';
+import '../../../core/widgets/app_loader.dart';
 import 'home_controller.dart';
 import '../../auth/auth_controller.dart';
 import '../../../gen/assets.gen.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import '../profile/profile_screen.dart';
 import '../cart/cart_screen.dart';
+import '../cart/cart_provider.dart';
 import '../restaurant/menu_screen.dart';
+import '../menu/menu_controller.dart' as menu;
 import 'user_chat_controller.dart';
 import 'widgets/user_chat_bot.dart';
 
@@ -87,7 +89,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final restaurantName =
         orderAnalysis?.connectedRestaurant.restaurantName ??
         l10n.homeRestaurant;
-    final orderSummary = orderAnalysis?.orderSummary;
     final processingOrders = orderAnalysis?.processingOrders ?? [];
     final highlyOrderedFoods = orderAnalysis?.highlyOrderedFoods ?? [];
     final menuFoods = highlyOrderedFoods.length > 1
@@ -107,7 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           onPressed: () => ref.read(userChatControllerProvider.notifier).toggleVisibility(),
           backgroundColor: AppColors.primary,
           child: const Icon(Icons.auto_awesome, color: Colors.white),
-        ).animate().scale(delay: 1.seconds).fadeIn(),
+        ),
       ),
       body: SizedBox.expand(
         child: Stack(
@@ -126,7 +127,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
+                              Expanded(
+                                child: Row(
                                 children: [
                                   Container(
                                     padding: EdgeInsets.all(1.5.w),
@@ -152,28 +154,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     ),
                                   ),
                                   SizedBox(width: 3.w),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        restaurantName,
-                                        style: textTheme.bodyLarge?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12.sp,
+                                  Flexible(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildRestaurantSwitcher(
+                                          context,
+                                          restaurantName,
+                                          orderAnalysis?.connectedRestaurant
+                                              .restaurantCode,
+                                          textTheme,
                                         ),
-                                      ),
-                                      SizedBox(height: 0.5.h),
-                                      Text(
-                                        l10n.homeHi + ' $username',
-                                        style: textTheme.bodySmall?.copyWith(
-                                          color: AppColors.muted,
-                                          fontSize: 10.sp,
+                                        SizedBox(height: 0.5.h),
+                                        Text(
+                                          l10n.homeHi + ' $username',
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: AppColors.muted,
+                                            fontSize: 10.sp,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ],
+                                ),
                               ),
                               GestureDetector(
                                 onTap: () => _showUserMenu(context, ref, l10n),
@@ -189,15 +194,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                               ),
                             ],
-                          )
-                          .animate()
-                          .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
-                          .slideY(
-                            begin: -0.2,
-                            end: 0,
-                            curve: Curves.easeOutQuad,
-                          )
-                          .blurXY(begin: 10, end: 0),
+                          ),
                       SizedBox(height: 4.h),
 
                       // ── Processing Orders ───────────────────────────────────
@@ -211,13 +208,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.bold,
                                   ),
-                                )
-                                .animate()
-                                .fadeIn(delay: 200.ms, duration: 600.ms)
-                                .slideX(
-                                  begin: -0.1,
-                                  end: 0,
-                                  curve: Curves.easeOutQuad,
                                 ),
                             SizedBox(height: 2.h),
                             ...processingOrders.map((order) {
@@ -319,131 +309,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         ),
                                       ],
                                     ),
-                                  )
-                                  .animate()
-                                  .fadeIn(delay: 300.ms, duration: 600.ms)
-                                  .slideX(
-                                    begin: 0.1,
-                                    end: 0,
-                                    curve: Curves.easeOutQuad,
                                   );
                             }).toList(),
                             SizedBox(height: 2.h),
-                          ],
-                        ),
-                      // ── Order Summary Stats ──────────────────────────────────
-                      if (orderSummary != null)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                                  l10n.homeOrderSummary,
-                                  style: textTheme.titleMedium?.copyWith(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                )
-                                .animate()
-                                .fadeIn(delay: 400.ms, duration: 600.ms)
-                                .slideX(
-                                  begin: -0.1,
-                                  end: 0,
-                                  curve: Curves.easeOutQuad,
-                                ),
-                            SizedBox(height: 2.h),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child:
-                                      _buildStatCard(
-                                            context,
-                                            l10n.homeTotalOrders,
-                                            '${orderSummary.totalOrders}',
-                                            Icons.shopping_bag,
-                                            Colors.blue,
-                                          )
-                                          .animate()
-                                          .fadeIn(
-                                            delay: 450.ms,
-                                            duration: 600.ms,
-                                          )
-                                          .slideY(begin: 0.2, end: 0),
-                                ),
-                                SizedBox(width: 3.w),
-                                Expanded(
-                                  child:
-                                      _buildStatCard(
-                                            context,
-                                            l10n.homeTotalSpent,
-                                            '₹${orderSummary.totalSpent}',
-                                            Icons.attach_money,
-                                            Colors.green,
-                                          )
-                                          .animate()
-                                          .fadeIn(
-                                            delay: 500.ms,
-                                            duration: 600.ms,
-                                          )
-                                          .slideY(begin: 0.2, end: 0),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 2.h),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child:
-                                      _buildStatCard(
-                                            context,
-                                            l10n.homeDelivered,
-                                            '${orderSummary.deliveredCount}',
-                                            Icons.done_all,
-                                            Colors.teal,
-                                          )
-                                          .animate()
-                                          .fadeIn(
-                                            delay: 550.ms,
-                                            duration: 600.ms,
-                                          )
-                                          .slideY(begin: 0.2, end: 0),
-                                ),
-                                SizedBox(width: 3.w),
-                                Expanded(
-                                  child:
-                                      _buildStatCard(
-                                            context,
-                                            l10n.homeProcessing,
-                                            '${orderSummary.processingCount}',
-                                            Icons.hourglass_bottom,
-                                            Colors.orange,
-                                          )
-                                          .animate()
-                                          .fadeIn(
-                                            delay: 600.ms,
-                                            duration: 600.ms,
-                                          )
-                                          .slideY(begin: 0.2, end: 0),
-                                ),
-                                SizedBox(width: 3.w),
-                                Expanded(
-                                  child:
-                                      _buildStatCard(
-                                            context,
-                                            l10n.homeCancelled,
-                                            '${orderSummary.cancelledCount}',
-                                            Icons.close,
-                                            Colors.red,
-                                          )
-                                          .animate()
-                                          .fadeIn(
-                                            delay: 650.ms,
-                                            duration: 600.ms,
-                                          )
-                                          .slideY(begin: 0.2, end: 0),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 4.h),
                           ],
                         ),
                       // ── Recommended Food ────────────────────────────────────
@@ -457,13 +325,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.bold,
                                   ),
-                                )
-                                .animate()
-                                .fadeIn(delay: 700.ms, duration: 600.ms)
-                                .slideX(
-                                  begin: -0.1,
-                                  end: 0,
-                                  curve: Curves.easeOutQuad,
                                 ),
                             SizedBox(height: 2.h),
                             Container(
@@ -550,10 +411,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                       ),
                                     ],
                                   ),
-                                )
-                                .animate()
-                                .fadeIn(delay: 750.ms, duration: 600.ms)
-                                .slideY(begin: 0.2, end: 0),
+                                ),
                             SizedBox(height: 4.h),
                           ],
                         ),
@@ -568,13 +426,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.bold,
                                   ),
-                                )
-                                .animate()
-                                .fadeIn(delay: 800.ms, duration: 600.ms)
-                                .slideX(
-                                  begin: -0.1,
-                                  end: 0,
-                                  curve: Curves.easeOutQuad,
                                 ),
                             SizedBox(height: 2.h),
                             _buildMenuCard(
@@ -584,10 +435,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   highlyOrderedFoods[0].foodcategory,
                                   '₹${highlyOrderedFoods[0].cost}',
                                   highlyOrderedFoods[0].totalOrdered,
-                                )
-                                .animate()
-                                .fadeIn(delay: 850.ms, duration: 600.ms)
-                                .slideY(begin: 0.2, end: 0),
+                                ),
                             SizedBox(height: 4.h),
                           ],
                         ),
@@ -602,13 +450,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     fontSize: 14.sp,
                                     fontWeight: FontWeight.bold,
                                   ),
-                                )
-                                .animate()
-                                .fadeIn(delay: 900.ms, duration: 600.ms)
-                                .slideX(
-                                  begin: -0.1,
-                                  end: 0,
-                                  curve: Curves.easeOutQuad,
                                 ),
                             SizedBox(height: 2.h),
                             ...menuFoods.asMap().entries.map((entry) {
@@ -704,13 +545,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                         ),
                                       ],
                                     ),
-                                  )
-                                  .animate()
-                                  .fadeIn(
-                                    delay: (950 + index * 50).toDouble().ms,
-                                    duration: 600.ms,
-                                  )
-                                  .slideY(begin: 0.2, end: 0);
+                                  );
                             }).toList(),
                             SizedBox(height: 4.h),
                           ],
@@ -776,38 +611,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
                 child: Center(
-                  child: Container(
-                    width: 75.w,
-                    padding: const EdgeInsets.all(24),
-                    decoration: _cardDecoration(context, radius: 24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 4,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.primary,
-                            ),
-                          ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AppLoader(size: 160),
+                      const SizedBox(height: 24),
+                      Text(
+                        l10n.homeLoadingOrders,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14.sp,
+                          letterSpacing: 0.5,
                         ),
-                        const SizedBox(height: 24),
-                        Flexible(
-                          child: Text(
-                            l10n.homeLoadingOrders,
-                            style: textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14.sp,
-                              letterSpacing: 0.5,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ],
-                    ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -819,6 +638,104 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   // ── User Menu Bottom Sheet ──────────────────────────────────────────────
+  // ── Restaurant switcher dropdown (AppBar header) ─────────────────────────
+  Widget _buildRestaurantSwitcher(
+    BuildContext context,
+    String currentName,
+    String? currentCode,
+    TextTheme textTheme,
+  ) {
+    final restaurantsAsync = ref.watch(allRestaurantsProvider);
+
+    return restaurantsAsync.when(
+      data: (restaurants) {
+        if (restaurants.isEmpty) {
+          return Text(
+            currentName,
+            style: textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 12.sp,
+            ),
+            overflow: TextOverflow.ellipsis,
+          );
+        }
+        return PopupMenuButton<String>(
+          padding: EdgeInsets.zero,
+          offset: Offset(0, 5.h),
+          onSelected: (code) => _switchRestaurant(code),
+          itemBuilder: (context) => restaurants
+              .map(
+                (r) => PopupMenuItem<String>(
+                  value: (r['restaurantCode'] ?? '').toString(),
+                  child: Row(
+                    children: [
+                      if ((r['restaurantCode'] ?? '').toString() ==
+                          currentCode)
+                        const Icon(
+                          Icons.check,
+                          color: AppColors.primary,
+                          size: 18,
+                        )
+                      else
+                        const SizedBox(width: 18),
+                      SizedBox(width: 2.w),
+                      Expanded(
+                        child: Text(
+                          r['restaurantName'] ?? '',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+              .toList(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  currentName,
+                  style: textTheme.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.sp,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(Icons.keyboard_arrow_down, size: 5.w, color: AppColors.muted),
+            ],
+          ),
+        );
+      },
+      loading: () => Text(
+        currentName,
+        style: textTheme.bodyLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          fontSize: 12.sp,
+        ),
+        overflow: TextOverflow.ellipsis,
+      ),
+      error: (_, __) => Text(
+        currentName,
+        style: textTheme.bodyLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+          fontSize: 12.sp,
+        ),
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Future<void> _switchRestaurant(String restaurantCode) async {
+    if (restaurantCode.isEmpty) return;
+    await ref
+        .read(homeControllerProvider.notifier)
+        .switchRestaurant(restaurantCode);
+    ref.read(menu.menuControllerProvider.notifier).loadMenu(forceRefresh: true);
+    ref.read(cartProvider.notifier).clear();
+  }
+
   void _showUserMenu(
     BuildContext context,
     WidgetRef ref,
@@ -1106,16 +1023,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ],
           ),
-        )
-        .animate(target: isSelected ? 1 : 0)
-        .scale(
-          begin: const Offset(1, 1),
-          end: const Offset(1.05, 1.05),
-          duration: 300.ms,
-          curve: Curves.easeOutBack,
-        )
-        .shimmer(duration: 2.seconds, color: Colors.white24)
-        .tint(color: AppColors.primary.withOpacity(0.1));
+        );
   }
 
   // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
@@ -1135,46 +1043,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           offset: const Offset(0, 6),
         ),
       ],
-    );
-  }
-
-  // ── Helper: Stat Card ──────────────────────────────────────────────────
-  Widget _buildStatCard(
-    BuildContext context,
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    final textTheme = Theme.of(context).textTheme;
-    return Container(
-      padding: EdgeInsets.all(3.w),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: color.withOpacity(0.3), width: 1),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 6.w),
-          SizedBox(height: 1.h),
-          Text(
-            value,
-            style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          SizedBox(height: 0.5.h),
-          Text(
-            label,
-            style: textTheme.bodySmall?.copyWith(color: color.withOpacity(0.8)),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
     );
   }
 
