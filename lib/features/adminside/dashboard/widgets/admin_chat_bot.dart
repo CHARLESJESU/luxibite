@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/styles/text_styles.dart';
 import '../chat_controller.dart';
 import '../chat_model.dart';
 
@@ -35,6 +34,27 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
     super.dispose();
   }
 
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _panelDecoration(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(
+        color: isDark ? AppColors.primary.withOpacity(0.3) : AppColors.borderLight,
+        width: 1.5,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.3 : 0.12),
+          blurRadius: 20,
+          offset: const Offset(0, 10),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatControllerProvider);
@@ -50,29 +70,15 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
             Container(
                   width: 85.w,
                   height: 60.h,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface.withOpacity(0.95),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: AppColors.primary.withOpacity(0.3),
-                      width: 1.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.3),
-                        blurRadius: 20,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
+                  decoration: _panelDecoration(context),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(24),
                     child: Column(
                       children: [
                         _buildHeader(context),
-                        Expanded(child: _buildChatList(chatState)),
-                        if (chatState.isLoading) _buildLoadingIndicator(),
-                        _buildInputArea(chatState),
+                        Expanded(child: _buildChatList(context, chatState)),
+                        if (chatState.isLoading) _buildLoadingIndicator(context),
+                        _buildInputArea(context, chatState),
                       ],
                     ),
                   ),
@@ -90,6 +96,7 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
       decoration: BoxDecoration(
@@ -120,16 +127,16 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
               children: [
                 Text(
                   'AI Business Assistant',
-                  style: AppTextStyles.normal.copyWith(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   'Powered by MyFuture AI',
-                  style: AppTextStyles.label.copyWith(
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.bold,
                     color: Colors.white.withOpacity(0.8),
-                    fontSize: 9.sp,
                   ),
                 ),
               ],
@@ -145,7 +152,11 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
     );
   }
 
-  Widget _buildChatList(ChatState state) {
+  Widget _buildChatList(BuildContext context, ChatState state) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.textTheme.bodyMedium?.color;
+
     if (state.messages.isEmpty) {
       return Center(
         child: Column(
@@ -159,13 +170,14 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
             SizedBox(height: 2.h),
             Text(
               'How can I help you today?',
-              style: AppTextStyles.normal.copyWith(color: AppColors.muted),
+              style: theme.textTheme.bodyMedium?.copyWith(color: textColor),
             ),
             SizedBox(height: 1.h),
             Text(
               'Ask me about your sales, revenue,\nor how to improve your business.',
               textAlign: TextAlign.center,
-              style: AppTextStyles.label.copyWith(
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.bold,
                 color: AppColors.muted.withOpacity(0.7),
               ),
             ),
@@ -197,22 +209,20 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
                     decoration: BoxDecoration(
                       color: isUser
                           ? AppColors.primary
-                          : AppColors.white.withOpacity(0.05),
+                          : (isDark
+                                ? Colors.white.withOpacity(0.08)
+                                : AppColors.muted.withOpacity(0.12)),
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(16),
                         topRight: const Radius.circular(16),
                         bottomLeft: Radius.circular(isUser ? 16 : 4),
                         bottomRight: Radius.circular(isUser ? 4 : 16),
                       ),
-                      border: isUser
-                          ? null
-                          : Border.all(color: AppColors.white.withOpacity(0.1)),
                     ),
                     child: Text(
                       message.content,
-                      style: AppTextStyles.normal.copyWith(
-                        color: isUser ? Colors.white : AppColors.white,
-                        fontSize: 11.sp,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: isUser ? Colors.white : textColor,
                       ),
                     ),
                   )
@@ -229,7 +239,9 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
     );
   }
 
-  Widget _buildLoadingIndicator() {
+  Widget _buildLoadingIndicator(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
       child: Row(
@@ -237,7 +249,9 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
             decoration: BoxDecoration(
-              color: AppColors.white.withOpacity(0.05),
+              color: isDark
+                  ? Colors.white.withOpacity(0.05)
+                  : AppColors.muted.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -255,7 +269,7 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
                 SizedBox(width: 2.w),
                 Text(
                   'AI is thinking...',
-                  style: AppTextStyles.label.copyWith(color: AppColors.muted),
+                  style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: AppColors.muted),
                 ),
               ],
             ),
@@ -265,13 +279,18 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
     );
   }
 
-  Widget _buildInputArea(ChatState state) {
+  Widget _buildInputArea(BuildContext context, ChatState state) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.textTheme.bodyMedium?.color;
     return Container(
       padding: EdgeInsets.all(3.w),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: theme.cardColor,
         border: Border(
-          top: BorderSide(color: AppColors.white.withOpacity(0.1)),
+          top: BorderSide(
+            color: isDark ? Colors.white12 : AppColors.borderLight,
+          ),
         ),
       ),
       child: Row(
@@ -280,15 +299,18 @@ class _AdminChatBotState extends ConsumerState<AdminChatBot> {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 4.w),
               decoration: BoxDecoration(
-                color: AppColors.white.withOpacity(0.05),
+                color: isDark
+                    ? Colors.white.withOpacity(0.05)
+                    : AppColors.muted.withOpacity(0.08),
                 borderRadius: BorderRadius.circular(30),
+                border: isDark ? null : Border.all(color: AppColors.borderLight),
               ),
               child: TextField(
                 controller: _messageController,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: textColor),
                 decoration: InputDecoration(
                   hintText: 'Type your message...',
-                  hintStyle: TextStyle(color: AppColors.muted.withOpacity(0.5)),
+                  hintStyle: TextStyle(color: AppColors.muted.withOpacity(0.7)),
                   border: InputBorder.none,
                 ),
                 onSubmitted: (_) => _handleSend(),

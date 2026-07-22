@@ -71,6 +71,63 @@ class DashboardAnalytics {
   }
 }
 
+class SalesInsight {
+  final String? title;
+  final String? insight;
+
+  SalesInsight({this.title, this.insight});
+
+  factory SalesInsight.fromJson(Map<String, dynamic> json) {
+    return SalesInsight(title: json['title'], insight: json['insight']);
+  }
+}
+
+class SalesInsightsSummary {
+  final String? topItem;
+  final String? peakHour;
+  final String? bestMonth;
+  final double? totalRevenue;
+  final int? totalOrders;
+
+  SalesInsightsSummary({
+    this.topItem,
+    this.peakHour,
+    this.bestMonth,
+    this.totalRevenue,
+    this.totalOrders,
+  });
+
+  factory SalesInsightsSummary.fromJson(Map<String, dynamic> json) {
+    return SalesInsightsSummary(
+      topItem: json['topItem'],
+      peakHour: json['peakHour'],
+      bestMonth: json['bestMonth'],
+      totalRevenue: (json['totalRevenue'] as num?)?.toDouble(),
+      totalOrders: json['totalOrders'],
+    );
+  }
+}
+
+class SalesInsightsData {
+  final String? generatedAt;
+  final List<SalesInsight>? insights;
+  final SalesInsightsSummary? salesSummary;
+
+  SalesInsightsData({this.generatedAt, this.insights, this.salesSummary});
+
+  factory SalesInsightsData.fromJson(Map<String, dynamic> json) {
+    return SalesInsightsData(
+      generatedAt: json['generatedAt'],
+      insights: json['insights'] != null
+          ? List<SalesInsight>.from(json['insights'].map((x) => SalesInsight.fromJson(x)))
+          : null,
+      salesSummary: json['salesSummary'] != null
+          ? SalesInsightsSummary.fromJson(json['salesSummary'])
+          : null,
+    );
+  }
+}
+
 class RevenueOverviewChart {
   final String? day;
   final String? date;

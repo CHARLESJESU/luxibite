@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
-import 'package:logger/logger.dart';
 import 'package:myfutureapp/core/styles/logger.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/featureapiconnection/api_url.dart';
 import '../../../core/styles/toastification.dart';
@@ -114,10 +113,29 @@ class _RegisterRestaurantScreenState extends State<RegisterRestaurantScreen> {
         if (mounted) AppToast.failure(context, 'Failed to register restaurant');
       }
     } catch (e) {
+      appLogger.e('Error registering restaurant', error: e);
       if (mounted) AppToast.failure(context, 'Error registering restaurant');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 16}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark ? null : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.06),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
   }
 
   Widget _buildSectionHeader(String title, IconData icon) {
@@ -146,39 +164,50 @@ class _RegisterRestaurantScreenState extends State<RegisterRestaurantScreen> {
     bool isHalf = false,
     TextInputType? keyboardType,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final field = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.muted),
+          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted),
         ),
         SizedBox(height: 1.h),
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
-          style: TextStyle(color: AppColors.white, fontSize: 11.sp),
+          style: theme.textTheme.bodyMedium,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(
-              color: AppColors.muted.withOpacity(0.5),
-              fontSize: 11.sp,
+            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.muted.withOpacity(0.6),
             ),
             filled: true,
-            fillColor: AppColors.surface,
+            fillColor: isDark ? AppColors.surface : AppColors.surfaceLight,
             contentPadding: EdgeInsets.symmetric(
               horizontal: 4.w,
               vertical: 1.5.h,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide.none,
+              borderSide: isDark
+                  ? BorderSide.none
+                  : BorderSide(color: AppColors.borderLight, width: 1),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: isDark
+                  ? BorderSide.none
+                  : BorderSide(color: AppColors.borderLight, width: 1),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: AppColors.primary, width: 1),
+              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Colors.redAccent, width: 1),
             ),
           ),
           validator: (value) {
@@ -200,14 +229,15 @@ class _RegisterRestaurantScreenState extends State<RegisterRestaurantScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.black87, // Dark background as seen in image
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'Register New Restaurant',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
+          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
-        backgroundColor: Colors.black,
+        backgroundColor: theme.appBarTheme.backgroundColor ?? theme.cardColor,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.close),
@@ -219,6 +249,12 @@ class _RegisterRestaurantScreenState extends State<RegisterRestaurantScreen> {
         child: ListView(
           padding: EdgeInsets.all(4.w),
           children: [
+            Container(
+              padding: EdgeInsets.all(4.w),
+              decoration: _cardDecoration(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
             // Basic Information
             _buildSectionHeader('Basic Information', Icons.language),
             Row(
@@ -265,16 +301,13 @@ class _RegisterRestaurantScreenState extends State<RegisterRestaurantScreen> {
                             value: _isPureVeg,
                             onChanged: (val) =>
                                 setState(() => _isPureVeg = val ?? false),
-                            activeColor: Colors.white,
-                            checkColor: Colors.black,
+                            activeColor: AppColors.primary,
+                            checkColor: Colors.white,
                           ),
                           Expanded(
                             child: Text(
                               'Yes, this is a Pure Veg restaurant',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 10.sp,
-                              ),
+                              style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ),
                         ],
@@ -378,12 +411,12 @@ class _RegisterRestaurantScreenState extends State<RegisterRestaurantScreen> {
                         value: _supportsDineIn,
                         onChanged: (val) =>
                             setState(() => _supportsDineIn = val ?? false),
-                        activeColor: Colors.purple, // Match image
+                        activeColor: AppColors.primary,
                         checkColor: Colors.white,
                       ),
                       Text(
                         'Supports Dine-In',
-                        style: TextStyle(color: Colors.white, fontSize: 11.sp),
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
                   ),
@@ -395,17 +428,20 @@ class _RegisterRestaurantScreenState extends State<RegisterRestaurantScreen> {
                         value: _supportsDelivery,
                         onChanged: (val) =>
                             setState(() => _supportsDelivery = val ?? false),
-                        activeColor: Colors.purple, // Match image
+                        activeColor: AppColors.primary,
                         checkColor: Colors.white,
                       ),
                       Text(
                         'Supports Delivery',
-                        style: TextStyle(color: Colors.white, fontSize: 11.sp),
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
                   ),
                 ),
               ],
+            ),
+                ],
+              ),
             ),
             SizedBox(height: 4.h),
 
@@ -417,15 +453,14 @@ class _RegisterRestaurantScreenState extends State<RegisterRestaurantScreen> {
                   onPressed: _isLoading ? null : () => context.pop(),
                   child: Text(
                     'Cancel',
-                    style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
                   ),
                 ),
                 SizedBox(width: 4.w),
                 ElevatedButton(
                   onPressed: _isLoading ? null : _registerRestaurant,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        Colors.orange[800], // Match image primary color
+                    backgroundColor: AppColors.primary,
                     padding: EdgeInsets.symmetric(
                       horizontal: 8.w,
                       vertical: 2.h,
@@ -445,9 +480,8 @@ class _RegisterRestaurantScreenState extends State<RegisterRestaurantScreen> {
                         )
                       : Text(
                           'Register Restaurant',
-                          style: TextStyle(
+                          style: theme.textTheme.bodyMedium?.copyWith(
                             color: Colors.white,
-                            fontSize: 12.sp,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

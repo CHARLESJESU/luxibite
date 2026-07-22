@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
 import '../../core/constants/app_colors.dart';
 import '../../features/userside/home/home_screen.dart';
 import '../../features/userside/profile/profile_screen.dart';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import 'text_styles.dart';
 
@@ -37,7 +38,10 @@ class AppTheme {
         background: AppColors.background,
       ),
       useMaterial3: true,
-      textTheme: TextTheme(
+      fontFamily: GoogleFonts.poppins().fontFamily,
+      textTheme: GoogleFonts.poppinsTextTheme(
+        ThemeData(brightness: Brightness.dark).textTheme,
+      ).copyWith(
         headlineMedium: AppTextStyles.title,
         titleMedium: AppTextStyles.subtitle,
         labelLarge: AppTextStyles.label,
@@ -55,11 +59,17 @@ class AppTheme {
       cardColor: AppColors.surfaceLight,
       colorScheme: const ColorScheme.light(
         primary: AppColors.primary,
+        secondary: AppColors.secondaryLight,
         surface: AppColors.surfaceLight,
         background: AppColors.backgroundLight,
+        onSurface: AppColors.textLight,
+        outline: AppColors.borderLight,
       ),
       useMaterial3: true,
-      textTheme: TextTheme(
+      fontFamily: GoogleFonts.poppins().fontFamily,
+      textTheme: GoogleFonts.poppinsTextTheme(
+        ThemeData(brightness: Brightness.light).textTheme,
+      ).copyWith(
         headlineMedium: AppTextStyles.title.copyWith(
           color: AppColors.textLight,
         ),

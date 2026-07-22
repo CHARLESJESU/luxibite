@@ -1,7 +1,7 @@
 import '../../../core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/styles/logger.dart';
 import 'menu_controller.dart' as menu;
@@ -20,6 +20,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   final TextEditingController _searchController = TextEditingController();
   final Map<String, int> _itemCounts = <String, int>{};
   final Map<String, FoodItem> _selectedFoodItems = <String, FoodItem>{};
+  final Map<String, String> _cartIdToKey = <String, String>{};
 
   String _itemKey(FoodItem item) {
     if (item.foodId > 0) return 'id:${item.foodId}';
@@ -38,12 +39,27 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     });
   }
 
+  void _removeFromBucket(FoodItem item) {
+    final itemId = _itemKey(item);
+    final current = _itemCounts[itemId] ?? 0;
+    if (current <= 0) return;
+    setState(() {
+      if (current <= 1) {
+        _itemCounts.remove(itemId);
+        _selectedFoodItems.remove(itemId);
+      } else {
+        _itemCounts[itemId] = current - 1;
+      }
+    });
+  }
+
   int _quantityForItem(FoodItem item) {
     return _itemCounts[_itemKey(item)] ?? 0;
   }
 
   List<MenuItem> _buildCartItems(menu.MenuController controller) {
     final cartItems = <MenuItem>[];
+    _cartIdToKey.clear();
     _itemCounts.forEach((id, qty) {
       if (qty <= 0) return;
       final foodItem = _selectedFoodItems[id];
@@ -51,8 +67,29 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       final menuItem = controller.toMenuItem(foodItem);
       menuItem.quantity = qty;
       cartItems.add(menuItem);
+      _cartIdToKey[menuItem.id] = id;
     });
     return cartItems;
+  }
+
+  void _syncCartQuantity(MenuItem item, int newQuantity) {
+    final key = _cartIdToKey[item.id];
+    if (key == null) return;
+    setState(() {
+      if (newQuantity <= 0) {
+        _itemCounts.remove(key);
+        _selectedFoodItems.remove(key);
+      } else {
+        _itemCounts[key] = newQuantity;
+      }
+    });
+  }
+
+  void _syncCartCleared() {
+    setState(() {
+      _itemCounts.clear();
+      _selectedFoodItems.clear();
+    });
   }
 
   void _openOrderSummary(menu.MenuController controller) {
@@ -66,6 +103,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           items: cartItems,
           onBackPressed: () => Navigator.pop(context),
           onContinueShopping: () => Navigator.pop(context),
+          onQuantityChanged: _syncCartQuantity,
+          onCartCleared: _syncCartCleared,
         ),
       ),
     );
@@ -155,41 +194,62 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               children: [
                 Expanded(
                   child: Container(
+                    height: 6.h,
                     padding: EdgeInsets.symmetric(horizontal: 3.w),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    decoration: _cardDecoration(context, radius: 12),
                     child: Row(
                       children: [
+                        Icon(Icons.search, color: AppColors.muted, size: 5.w),
+                        SizedBox(width: 2.w),
                         Expanded(
                           child: TextField(
                             controller: _searchController,
                             onChanged: (v) => controller.setQuery(v),
+                            style: textTheme.bodyMedium,
                             decoration: InputDecoration(
                               hintText: AppLocalizations.of(
                                 context,
                               )!.menuSearchHint,
+                              hintStyle: textTheme.bodyMedium?.copyWith(
+                                color: AppColors.muted,
+                              ),
                               border: InputBorder.none,
+                              isDense: true,
                             ),
                           ),
                         ),
-                        IconButton(
-                          tooltip: AppLocalizations.of(
-                            context,
-                          )!.menuSmartSearch,
-                          onPressed: () async {
-                            final q = _searchController.text.trim();
-                            if (q.isEmpty) return;
-                            try {
-                              await controller.smartSearch(q);
-                            } catch (e) {
-                              appLogger.e('Smart search failed', error: e);
-                            }
-                          },
-                          icon: state.isSmartSearching
-                              ? const CircularProgressIndicator()
-                              : const Icon(Icons.auto_awesome),
+                        SizedBox(
+                          width: 11.w,
+                          height: 11.w,
+                          child: IconButton(
+                            tooltip: AppLocalizations.of(
+                              context,
+                            )!.menuSmartSearch,
+                            onPressed: () async {
+                              final q = _searchController.text.trim();
+                              if (q.isEmpty) return;
+                              try {
+                                await controller.smartSearch(q);
+                              } catch (e) {
+                                appLogger.e('Smart search failed', error: e);
+                              }
+                            },
+                            icon: state.isSmartSearching
+                                ? SizedBox(
+                                    width: 4.w,
+                                    height: 4.w,
+                                    child: const CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.primary,
+                                      ),
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.auto_awesome,
+                                    color: AppColors.primary,
+                                  ),
+                          ),
                         ),
                       ],
                     ),
@@ -198,14 +258,14 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                 SizedBox(width: 3.w),
                 // Category filter
                 Container(
+                  height: 6.h,
                   padding: EdgeInsets.symmetric(horizontal: 2.w),
-                  decoration: BoxDecoration(
-                    color: theme.cardColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  decoration: _cardDecoration(context, radius: 12),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: state.selectedCategory,
+                      style: textTheme.bodyMedium,
+                      dropdownColor: theme.cardColor,
                       items: state.categories
                           .map(
                             (c) => DropdownMenuItem(value: c, child: Text(c)),
@@ -222,12 +282,53 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             // Content
             Expanded(
               child: state.isLoading
-                  ? Center(child: CircularProgressIndicator())
+                  ? Center(
+                      child: CircularProgressIndicator(
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.primary,
+                        ),
+                      ),
+                    )
                   : state.errorMessage != null
-                  ? Center(child: Text(state.errorMessage!))
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            color: AppColors.primary,
+                            size: 12.w,
+                          ),
+                          SizedBox(height: 1.5.h),
+                          Text(
+                            state.errorMessage!,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: AppColors.muted,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    )
                   : state.filteredItems.isEmpty
                   ? Center(
-                      child: Text(AppLocalizations.of(context)!.menuNoItems),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.restaurant_menu,
+                            color: AppColors.muted,
+                            size: 12.w,
+                          ),
+                          SizedBox(height: 1.5.h),
+                          Text(
+                            AppLocalizations.of(context)!.menuNoItems,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
                     )
                   : GridView.builder(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -260,10 +361,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
 
     return Container(
       padding: EdgeInsets.all(2.w),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: _cardDecoration(context, radius: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -275,8 +373,27 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       item.foodImage,
                       fit: BoxFit.cover,
                       width: double.infinity,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: AppColors.primary.withOpacity(0.1),
+                        child: Center(
+                          child: Icon(
+                            Icons.image_not_supported,
+                            color: AppColors.primary,
+                            size: 8.w,
+                          ),
+                        ),
+                      ),
                     )
-                  : Container(color: AppColors.primary.withOpacity(0.1)),
+                  : Container(
+                      color: AppColors.primary.withOpacity(0.1),
+                      child: Center(
+                        child: Icon(
+                          Icons.restaurant_menu,
+                          color: AppColors.primary,
+                          size: 8.w,
+                        ),
+                      ),
+                    ),
             ),
           ),
           SizedBox(height: 1.h),
@@ -300,38 +417,93 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  minimumSize: Size(28.w, 4.8.h),
-                ),
-                onPressed: () {
-                  _addToBucket(item);
-                },
-                icon: Icon(
-                  quantity > 0
-                      ? Icons.shopping_basket_outlined
-                      : Icons.add_shopping_cart,
-                  size: 16,
-                ),
-                label: Text(
-                  quantity > 0
-                      ? '$quantity taken'
-                      : AppLocalizations.of(context)!.homeAdd,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              quantity > 0
+                  ? Container(
+                      height: 4.8.h,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: const Icon(
+                              Icons.remove,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                            onPressed: () => _removeFromBucket(item),
+                          ),
+                          SizedBox(
+                            width: 7.w,
+                            child: Text(
+                              '$quantity',
+                              textAlign: TextAlign.center,
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: const Icon(
+                              Icons.add,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                            onPressed: () => _addToBucket(item),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        minimumSize: Size(28.w, 4.8.h),
+                      ),
+                      onPressed: () => _addToBucket(item),
+                      icon: const Icon(Icons.add_shopping_cart, size: 16),
+                      label: Text(
+                        AppLocalizations.of(context)!.homeAdd,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 15}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? null
+          : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
     );
   }
 }

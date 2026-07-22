@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/localization/app_localizations.dart';
 import '../../core/services/storage_service.dart';
 import '../../core/styles/logger.dart';
 
@@ -56,11 +55,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       if (!mounted) return;
 
       if (userData != null && userData.isNotEmpty) {
-        final isOwner = userData['isrestaurentowner'] == true || 
+        final isOwner = userData['isrestaurentowner'] == true ||
                         userData['isRestaurentOwner'] == true;
         final linkedRestaurantCode = userData['linkedrestaurantcode'];
         final userCode = userData['usercode']?.toString() ?? '';
-        
+
         if (isOwner) {
           if (linkedRestaurantCode != null && linkedRestaurantCode.toString().isNotEmpty) {
             appLogger.i('User is restaurant owner with linked restaurant, navigating to admin dashboard');
@@ -95,108 +94,29 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
-
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.primary, AppColors.primaryDark],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+      backgroundColor: Colors.white,
+      body: Center(
+        child: AnimatedBuilder(
+          animation: _animationController,
+          builder: (context, child) => FadeTransition(
+            opacity: _fadeAnimation,
+            child: ScaleTransition(
+              scale: _scaleAnimation,
+              child: SizedBox(
+                width: 55.w,
+                child: Image.asset(
+                  'assets/logos/splashbgremoved.png',
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    Icons.restaurant_menu,
+                    color: AppColors.primary,
+                    size: 20.w,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Logo with animation
-            AnimatedBuilder(
-              animation: _animationController,
-              builder: (context, child) => FadeTransition(
-                opacity: _fadeAnimation,
-                child: ScaleTransition(
-                  scale: _scaleAnimation,
-                  child: Container(
-                    width: 30.w,
-                    height: 30.w,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(30),
-                      child: Image.asset(
-                        'assets/loginpage/logo.png',
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          // Fallback if image fails to load
-                          return Icon(
-                            Icons.restaurant_menu,
-                            color: AppColors.primary,
-                            size: 15.w,
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 4.h),
-            // App name with animation
-            AnimatedBuilder(
-              animation: _fadeAnimation,
-              builder: (context, child) => FadeTransition(
-                opacity: _fadeAnimation,
-                child: Text(
-                  l10n?.appTitle ?? 'Savor the Moment',
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18.sp,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 1.h),
-            // Subtitle with animation
-            AnimatedBuilder(
-              animation: _fadeAnimation,
-              builder: (context, child) => FadeTransition(
-                opacity: _fadeAnimation,
-                child: Text(
-                  l10n?.splashLoading ?? 'Loading...',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white70,
-                    fontSize: 12.sp,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 6.h),
-            // Loading indicator
-            AnimatedBuilder(
-              animation: _fadeAnimation,
-              builder: (context, child) => FadeTransition(
-                opacity: _fadeAnimation,
-                child: const CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  strokeWidth: 3,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/styles/text_styles.dart';
 import '../widgets/admin_drawer.dart';
 import 'users_controller.dart';
 import 'users_model.dart';
@@ -38,18 +37,37 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
     super.dispose();
   }
 
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 16}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark ? null : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(usersControllerProvider);
+    final theme = Theme.of(context);
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       endDrawer: const AdminDrawer(),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: theme.appBarTheme.backgroundColor ?? theme.cardColor,
         elevation: 0,
-        title: Text('Users', style: AppTextStyles.title),
+        title: Text('Users', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primary),
@@ -67,6 +85,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   }
 
   Widget _buildBody(UsersState state) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Column(
       children: [
         _buildSearchBar(),
@@ -82,9 +102,12 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  Icon(Icons.error_outline, color: AppColors.muted, size: 10.w),
+                  SizedBox(height: 1.h),
                   Text(
                     state.errorMessage!,
-                    style: AppTextStyles.normal.copyWith(color: Colors.red),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: Colors.redAccent),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
@@ -92,6 +115,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                         ref.read(usersControllerProvider.notifier).fetchUsers(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
                     ),
                     child: const Text('Retry'),
                   ),
@@ -105,34 +129,49 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
               onRefresh: () =>
                   ref.read(usersControllerProvider.notifier).fetchUsers(),
               color: AppColors.primary,
-              child: Column(
-                children: [
-                  _buildTableHeader(),
-                  Expanded(
-                    child: state.filteredUsers?.isEmpty ?? true
-                        ? Center(
-                            child: Text(
-                              'No users found',
-                              style: AppTextStyles.normal.copyWith(color: AppColors.muted),
-                            ),
-                          )
-                        : ListView.separated(
-                            padding: EdgeInsets.only(bottom: 2.h),
-                            itemCount: state.filteredUsers!.length,
-                            separatorBuilder: (context, index) => Divider(
-                              color: AppColors.white.withOpacity(0.05),
-                              height: 1,
-                            ),
-                            itemBuilder: (context, index) {
-                              final user = state.filteredUsers![index];
-                              return _buildUserRow(user)
-                                  .animate()
-                                  .fadeIn(delay: (index * 50).ms)
-                                  .slideX(begin: 0.05, end: 0);
-                            },
-                          ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 2.w),
+                child: Container(
+                  decoration: _cardDecoration(context),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      _buildTableHeader(),
+                      Divider(height: 1, color: isDark ? Colors.white12 : AppColors.borderLight),
+                      Expanded(
+                        child: state.filteredUsers?.isEmpty ?? true
+                            ? Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.people_outline, color: AppColors.muted, size: 10.w),
+                                    SizedBox(height: 1.h),
+                                    Text(
+                                      'No users found',
+                                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : ListView.separated(
+                                padding: EdgeInsets.only(bottom: 2.h),
+                                itemCount: state.filteredUsers!.length,
+                                separatorBuilder: (context, index) => Divider(
+                                  color: isDark ? Colors.white12 : AppColors.borderLight,
+                                  height: 1,
+                                ),
+                                itemBuilder: (context, index) {
+                                  final user = state.filteredUsers![index];
+                                  return _buildUserRow(user)
+                                      .animate()
+                                      .fadeIn(delay: (index * 50).ms)
+                                      .slideX(begin: 0.05, end: 0);
+                                },
+                              ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -141,19 +180,21 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   }
 
   Widget _buildSearchBar() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Padding(
       padding: EdgeInsets.all(4.w),
       child: TextField(
         controller: _searchController,
         onChanged: (value) =>
             ref.read(usersControllerProvider.notifier).updateSearchQuery(value),
-        style: AppTextStyles.normal.copyWith(color: AppColors.white),
+        style: theme.textTheme.bodyMedium,
         decoration: InputDecoration(
           hintText: 'Search users by name or email...',
-          hintStyle: AppTextStyles.normal.copyWith(color: AppColors.muted),
+          hintStyle: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
           prefixIcon: const Icon(Icons.search, color: AppColors.muted),
           filled: true,
-          fillColor: AppColors.surface.withOpacity(0.3),
+          fillColor: isDark ? AppColors.surface.withOpacity(0.3) : AppColors.surfaceLight,
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(30),
             borderSide: BorderSide(color: AppColors.primary.withOpacity(0.5), width: 1.5),
@@ -169,6 +210,12 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   }
 
   Widget _buildTableHeader() {
+    final theme = Theme.of(context);
+    final headerStyle = theme.textTheme.bodySmall?.copyWith(
+      fontWeight: FontWeight.bold,
+      color: AppColors.muted,
+      letterSpacing: 1.2,
+    );
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
       margin: EdgeInsets.symmetric(horizontal: 2.w),
@@ -176,47 +223,22 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
         children: [
           Expanded(
             flex: 4,
-            child: Text(
-              'USER',
-              style: AppTextStyles.label.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.muted,
-                letterSpacing: 1.2,
-              ),
-            ),
+            child: Text('USER', style: headerStyle),
           ),
           Expanded(
             flex: 5,
-            child: Text(
-              'CONTACT',
-              style: AppTextStyles.label.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.muted,
-                letterSpacing: 1.2,
-              ),
-            ),
+            child: Text('CONTACT', style: headerStyle),
           ),
           Expanded(
             flex: 4,
-            child: Text(
-              'LOCATION',
-              style: AppTextStyles.label.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.muted,
-                letterSpacing: 1.2,
-              ),
-            ),
+            child: Text('LOCATION', style: headerStyle),
           ),
           Expanded(
             flex: 2,
             child: Text(
               'ROLE',
               textAlign: TextAlign.end,
-              style: AppTextStyles.label.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.muted,
-                letterSpacing: 1.2,
-              ),
+              style: headerStyle,
             ),
           ),
         ],
@@ -225,10 +247,6 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
   }
 
   Widget _buildUserRow(AdminUser user) {
-    final initials = user.username != null && user.username!.isNotEmpty
-        ? user.username!.split(' ').map((e) => e[0]).take(2).join().toUpperCase()
-        : '?';
-
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
       child: Row(
@@ -236,30 +254,11 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           // User Column
           Expanded(
             flex: 4,
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: AppColors.primary.withOpacity(0.15),
-                  child: Text(
-                    initials,
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: Text(
-                    user.username ?? 'Unknown',
-                    style: AppTextStyles.normal.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ),
-              ],
+            child: Text(
+              user.username ?? 'Unknown',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           // Contact Column
@@ -275,8 +274,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                     Expanded(
                       child: Text(
                         user.useremail ?? 'No email',
-                        style: AppTextStyles.label.copyWith(
-                          fontSize: 9.sp,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: AppColors.muted,
                         ),
                       ),
@@ -290,8 +288,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                     SizedBox(width: 1.w),
                     Text(
                       user.phoneNumber ?? 'No phone',
-                      style: AppTextStyles.label.copyWith(
-                        fontSize: 9.sp,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.muted,
                       ),
                     ),
@@ -311,8 +308,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
                 Expanded(
                   child: Text(
                     user.address?.locationString ?? 'No location',
-                    style: AppTextStyles.label.copyWith(
-                      fontSize: 9.sp,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: AppColors.muted,
                     ),
                   ),
@@ -323,12 +319,26 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           // Role Column
           Expanded(
             flex: 2,
-            child: Text(
-              user.isrestaurentowner == true ? 'Owner' : 'Customer',
-              textAlign: TextAlign.end,
-              style: AppTextStyles.label.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.muted.withOpacity(0.8),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 2.5.w, vertical: 0.5.h),
+                decoration: BoxDecoration(
+                  color: user.isrestaurentowner == true
+                      ? AppColors.primary.withOpacity(0.15)
+                      : AppColors.muted.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  user.isrestaurentowner == true ? 'Owner' : 'Customer',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 10,
+                    color: user.isrestaurentowner == true
+                        ? AppColors.primary
+                        : AppColors.muted,
+                  ),
+                ),
               ),
             ),
           ),

@@ -18,4 +18,11 @@ class ApiUrl {
   static String restaurantLinkedUsersUrl(String restaurantCode) =>
       '$baseUrl/api/Myfuture/restaurant/$restaurantCode/linkedusers';
   static const String chatUrl = '$baseUrl/api/admin/chat';
+  static const String addFoodItemUrl = '$baseUrl/api/Myfuture/addreceipy';
+  static const String generateDescriptionUrl =
+      '$baseUrl/api/admin/generate-description';
+  static String editFoodItemUrl(String restaurantCode, String foodCode) =>
+      '$baseUrl/api/Myfuture/$restaurantCode/editreceipy/$foodCode';
+  static String deleteFoodItemUrl(String restaurantCode, String foodCode) =>
+      '$baseUrl/api/Myfuture/$restaurantCode/deletereceipy/$foodCode';
 }

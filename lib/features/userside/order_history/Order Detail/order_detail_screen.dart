@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../models/order.dart';
 import 'order_detail_controller.dart';
 
@@ -28,6 +29,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
+    final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(orderDetailControllerProvider(widget.order));
     final controller = ref.read(orderDetailControllerProvider(widget.order).notifier);
 
@@ -37,25 +39,58 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
         backgroundColor: theme.appBarTheme.backgroundColor ?? theme.cardColor,
         elevation: 0,
         title: Text(
-          'Order Details',
+          l10n.orderDetailTitle,
           style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
       body: state.isFetchingFoodDetails
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+              ),
+            )
           : state.errorMessage != null
-              ? Center(child: Text(state.errorMessage!))
+              ? Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.error_outline, size: 16.w, color: Colors.red[400]),
+                        SizedBox(height: 2.h),
+                        Text(
+                          state.errorMessage!,
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                        ),
+                        SizedBox(height: 2.h),
+                        ElevatedButton(
+                          onPressed: () => controller.loadFoodDetails(),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: Text(
+                            l10n.menuRetry,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
               : ListView(
                   padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
                   children: [
                     Container(
                       padding: EdgeInsets.all(3.w),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-                      ),
+                      decoration: _cardDecoration(context),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -97,7 +132,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      'Items',
+                      l10n.orderItemsLabel,
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -105,68 +140,80 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     SizedBox(height: 1.h),
                     Container(
                       padding: EdgeInsets.all(3.w),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-                      ),
-                      child: Column(
-                        children: [
-                          ...state.foodDetails.asMap().entries.map((entry) {
-                            final index = entry.key;
-                            final item = entry.value;
-                            final isLast = index == state.foodDetails.length - 1;
-
-                            return Column(
+                      decoration: _cardDecoration(context),
+                      child: state.foodDetails.isEmpty
+                          ? Padding(
+                              padding: EdgeInsets.symmetric(vertical: 1.h),
+                              child: Text(
+                                l10n.orderDetailNoItems,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                            )
+                          : Column(
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                ...state.foodDetails.asMap().entries.map((entry) {
+                                  final index = entry.key;
+                                  final item = entry.value;
+                                  final isLast =
+                                      index == state.foodDetails.length - 1;
+
+                                  return Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(
-                                            item.foodName,
-                                            style: textTheme.bodyMedium?.copyWith(
-                                              fontWeight: FontWeight.bold,
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  item.foodName,
+                                                  style: textTheme.bodyMedium
+                                                      ?.copyWith(
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                                SizedBox(height: 0.3.h),
+                                                Text(
+                                                  '${l10n.orderDetailQuantityPrefix}${item.quantity}',
+                                                  style: textTheme.bodySmall
+                                                      ?.copyWith(
+                                                    color: AppColors.muted,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          SizedBox(height: 0.3.h),
                                           Text(
-                                            'Quantity: ${item.quantity}',
-                                            style: textTheme.bodySmall?.copyWith(
-                                              color: AppColors.muted,
+                                            '₹${item.price.toStringAsFixed(0)}',
+                                            style: textTheme.bodyMedium?.copyWith(
+                                              color: AppColors.primary,
+                                              fontWeight: FontWeight.bold,
                                             ),
                                           ),
                                         ],
                                       ),
-                                    ),
-                                    Text(
-                                      '₹${item.price.toStringAsFixed(0)}',
-                                      style: textTheme.bodyMedium?.copyWith(
-                                        color: AppColors.primary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                if (!isLast)
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 1.h),
-                                    child: Divider(
-                                      color: AppColors.muted.withOpacity(0.2),
-                                    ),
-                                  ),
+                                      if (!isLast)
+                                        Padding(
+                                          padding:
+                                              EdgeInsets.symmetric(vertical: 1.h),
+                                          child: Divider(
+                                            color: AppColors.muted.withOpacity(0.2),
+                                          ),
+                                        ),
+                                    ],
+                                  );
+                                }).toList(),
                               ],
-                            );
-                          }).toList(),
-                        ],
-                      ),
+                            ),
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      'Delivery Address',
+                      l10n.orderDetailDeliveryAddress,
                       style: textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -174,11 +221,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     SizedBox(height: 1.h),
                     Container(
                       padding: EdgeInsets.all(3.w),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-                      ),
+                      decoration: _cardDecoration(context),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -202,16 +245,12 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     SizedBox(height: 2.h),
                     Container(
                       padding: EdgeInsets.all(3.w),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-                      ),
+                      decoration: _cardDecoration(context),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Total Amount',
+                            l10n.orderDetailTotalAmount,
                             style: textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
@@ -230,6 +269,12 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     ElevatedButton(
                       onPressed: () {
                         controller.reorderItems();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.orderDetailReorder),
+                            backgroundColor: AppColors.primary,
+                          ),
+                        );
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
@@ -239,7 +284,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                         ),
                       ),
                       child: Text(
-                        'Reorder This Item',
+                        l10n.orderDetailReorder,
                         style: textTheme.bodyLarge?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -249,6 +294,26 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
                     SizedBox(height: 2.h),
                   ],
                 ),
+    );
+  }
+
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 12}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? null
+          : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
     );
   }
 

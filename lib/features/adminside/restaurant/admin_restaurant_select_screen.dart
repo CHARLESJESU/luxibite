@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/featureapiconnection/api_url.dart';
+import '../../../core/styles/logger.dart';
 import '../../../core/styles/toastification.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +26,7 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
   List<dynamic> _restaurants = [];
   String? _selectedRestaurantCode;
   bool _isLinking = false;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -32,11 +35,14 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
   }
 
   Future<void> _fetchRestaurants() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     try {
       final url = '${ApiUrl.baseUrl}/api/Myfuture/${widget.userCode}/adminrestaurantdetails';
       final response = await _dio.get(url);
-      
+
       if (response.statusCode == 200) {
         final data = response.data;
         if (data is Map && data['responseData'] is List) {
@@ -44,8 +50,10 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
         }
       }
     } catch (e) {
-      // Ignore errors and keep list empty
-      debugPrint("Error fetching admin restaurants: $e");
+      appLogger.e('Error fetching admin restaurants', error: e);
+      if (mounted) {
+        _errorMessage = AppLocalizations.of(context)!.restNoFound;
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -55,7 +63,7 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
 
   Future<void> _linkRestaurant() async {
     if (_selectedRestaurantCode == null) return;
-    
+
     setState(() => _isLinking = true);
     try {
       final apiService = ref.read(apiServiceProvider);
@@ -63,7 +71,7 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
         userCode: widget.userCode,
         restaurantCode: _selectedRestaurantCode,
       );
-      
+
       if (response.statusCode == 200 || response.statusCode == 201) {
         // Update local storage
         final storageService = ref.read(storageServiceProvider);
@@ -79,6 +87,7 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
         if (mounted) AppToast.failure(context, 'Failed to link restaurant');
       }
     } catch (e) {
+      appLogger.e('Error linking restaurant', error: e);
       if (mounted) AppToast.failure(context, 'Error linking restaurant');
     } finally {
       if (mounted) setState(() => _isLinking = false);
@@ -87,87 +96,101 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Select Restaurant'),
-        backgroundColor: Colors.transparent,
+        backgroundColor: theme.appBarTheme.backgroundColor ?? theme.cardColor,
         elevation: 0,
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _restaurants.isEmpty
-              ? _buildEmptyState()
-              : _buildListState(),
+              ? _buildEmptyState(context)
+              : _buildListState(context),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.restaurant_menu, size: 48.sp, color: AppColors.muted),
-          SizedBox(height: 2.h),
-          Text(
-            'No restaurant registered',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-          ),
-          SizedBox(height: 1.h),
-          Text(
-            'You haven\'t registered any restaurants yet.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.muted,
-                ),
-          ),
-          SizedBox(height: 4.h),
-          ElevatedButton(
-            onPressed: () {
-              context.push('/register-restaurant', extra: widget.userCode).then((_) {
-                _fetchRestaurants();
-              });
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 1.5.h),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.restaurant_menu, size: 48.sp, color: AppColors.muted),
+            SizedBox(height: 2.h),
+            Text(
+              _errorMessage != null ? _errorMessage! : 'No restaurant registered',
+              textAlign: TextAlign.center,
+              style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
-            child: Text('Register New Restaurant', style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold)),
-          ),
-        ],
+            SizedBox(height: 1.h),
+            Text(
+              _errorMessage != null
+                  ? 'Pull to refresh or try again.'
+                  : 'You haven\'t registered any restaurants yet.',
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+            ),
+            SizedBox(height: 4.h),
+            ElevatedButton(
+              onPressed: () {
+                context.push('/register-restaurant', extra: widget.userCode).then((_) {
+                  _fetchRestaurants();
+                });
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 1.5.h),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: Text('Register New Restaurant', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold, color: Colors.white)),
+            ),
+            if (_errorMessage != null) ...[
+              SizedBox(height: 2.h),
+              TextButton(
+                onPressed: _fetchRestaurants,
+                child: const Text('Retry'),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildListState() {
+  Widget _buildListState(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final isDark = theme.brightness == Brightness.dark;
     return Column(
       children: [
         Padding(
           padding: EdgeInsets.all(4.w),
           child: Text(
             'Select a restaurant to manage',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.white,
-                ),
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
         ),
         Expanded(
           child: ListView.builder(
+            padding: EdgeInsets.symmetric(horizontal: 4.w),
             itemCount: _restaurants.length,
             itemBuilder: (context, index) {
               final restaurant = _restaurants[index];
               final name = restaurant['restaurantName'] ?? 'Unknown Restaurant';
               final code = restaurant['restaurantCode'];
               final type = restaurant['restaurantType'] ?? '';
-              
+
               final isSelected = _selectedRestaurantCode == code;
-              
+
               return Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
+                padding: EdgeInsets.only(bottom: 1.5.h),
                 child: InkWell(
                   onTap: () {
                     setState(() {
@@ -178,12 +201,25 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
                   child: Container(
                     padding: EdgeInsets.all(4.w),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary.withOpacity(0.1) : AppColors.surface,
+                      color: isSelected
+                          ? AppColors.primary.withOpacity(0.1)
+                          : theme.cardColor,
                       border: Border.all(
-                        color: isSelected ? AppColors.primary : AppColors.muted.withOpacity(0.3),
+                        color: isSelected
+                            ? AppColors.primary
+                            : (isDark ? Colors.white12 : AppColors.borderLight),
                         width: isSelected ? 2 : 1,
                       ),
                       borderRadius: BorderRadius.circular(12),
+                      boxShadow: isSelected
+                          ? []
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
                     ),
                     child: Row(
                       children: [
@@ -202,25 +238,19 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
                             children: [
                               Text(
                                 name,
-                                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.white,
-                                    ),
+                                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                               ),
                               if (type.isNotEmpty) ...[
                                 SizedBox(height: 0.5.h),
                                 Text(
                                   type,
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: AppColors.muted,
-                                      ),
+                                  style: textTheme.bodySmall?.copyWith(color: AppColors.muted),
                                 ),
                               ],
                             ],
                           ),
                         ),
-                        if (isSelected)
-                          Icon(Icons.check_circle, color: AppColors.primary),
+                        if (isSelected) Icon(Icons.check_circle, color: AppColors.primary),
                       ],
                     ),
                   ),
@@ -232,10 +262,13 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
         Container(
           padding: EdgeInsets.all(4.w),
           decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
+            color: theme.cardColor,
+            border: isDark
+                ? null
+                : Border(top: BorderSide(color: AppColors.borderLight, width: 1)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, -5),
               ),
@@ -255,7 +288,7 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
                       padding: EdgeInsets.symmetric(vertical: 1.5.h),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: Text('Register New', style: TextStyle(fontSize: 12.sp)),
+                    child: Text('Register New', style: textTheme.bodyMedium),
                   ),
                 ),
                 SizedBox(width: 4.w),
@@ -271,7 +304,7 @@ class _AdminRestaurantSelectScreenState extends ConsumerState<AdminRestaurantSel
                     ),
                     child: _isLinking
                         ? SizedBox(height: 2.h, width: 2.h, child: const CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                        : Text('Continue', style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold)),
+                        : Text('Continue', style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold, color: Colors.white)),
                   ),
                 ),
               ],

@@ -2,7 +2,7 @@ import '../../../core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/featureapiconnection/api_service.dart';
@@ -88,24 +88,26 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   int get _stepIndex => _CheckoutStep.values.indexOf(_step);
 
-  String get _paymentTitle {
+  String _paymentTitle(AppLocalizations l10n) {
     switch (_paymentMethod) {
       case 'cod':
-        return 'Cash on Delivery';
+        return l10n.checkoutCod;
       case 'upi':
       default:
-        return 'UPI';
+        return l10n.checkoutUpi;
     }
   }
 
-  String get _formattedAddress {
+  String _formattedAddress(AppLocalizations l10n) {
     final parts = <String>[];
     if (_building.trim().isNotEmpty) parts.add(_building.trim());
     if (_area.trim().isNotEmpty) parts.add(_area.trim());
     if (_city.trim().isNotEmpty) parts.add(_city.trim());
     if (_state.trim().isNotEmpty) parts.add(_state.trim());
     if (_pincode.trim().isNotEmpty) parts.add(_pincode.trim());
-    return parts.isEmpty ? 'Address not available' : parts.join(', ');
+    return parts.isEmpty
+        ? l10n.checkoutAddressNotAvailable
+        : parts.join(', ');
   }
 
   void _goBack() {
@@ -312,10 +314,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Widget _buildStepHeader(ThemeData theme, TextTheme textTheme) {
+    final l10n = AppLocalizations.of(context)!;
     final steps = <({String label, IconData icon})>[
-      (label: 'Address', icon: Icons.location_on_outlined),
-      (label: 'Payment', icon: Icons.payment_outlined),
-      (label: 'Confirm', icon: Icons.verified_outlined),
+      (label: l10n.checkoutAddress, icon: Icons.location_on_outlined),
+      (label: l10n.checkoutPayment, icon: Icons.payment_outlined),
+      (label: l10n.checkoutConfirm, icon: Icons.verified_outlined),
     ];
 
     return Row(
@@ -419,27 +422,23 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     TextTheme textTheme, {
     required Key key,
   }) {
-    final theme = Theme.of(context);
-
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       key: key,
       padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.muted.withOpacity(0.15)),
-      ),
+      decoration: _cardDecoration(context, radius: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context)!.checkoutDeliveryAddress,
+            l10n.checkoutDeliveryAddress,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 2.h),
           _buildInfoTile(
+            context: context,
             icon: Icons.person_outline,
-            label: 'Full Name',
+            label: l10n.checkoutFullName,
             value: _customerName,
             textTheme: textTheme,
           ),
@@ -448,9 +447,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             children: [
               Expanded(
                 child: _buildInfoTile(
+                  context: context,
                   icon: Icons.phone_outlined,
-                  label: 'Phone Number',
-                  value: _phoneNumber.isEmpty ? 'Not available' : _phoneNumber,
+                  label: l10n.checkoutPhoneNumber,
+                  value: _phoneNumber.isEmpty
+                      ? l10n.checkoutNotAvailable
+                      : _phoneNumber,
                   textTheme: textTheme,
                 ),
               ),
@@ -458,9 +460,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           ),
           SizedBox(height: 1.4.h),
           _buildInfoTile(
+            context: context,
             icon: Icons.location_on_outlined,
-            label: 'Address',
-            value: _formattedAddress,
+            label: l10n.checkoutAddressLabel,
+            value: _formattedAddress(l10n),
             textTheme: textTheme,
             valueMaxLines: 3,
           ),
@@ -488,20 +491,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     required Key key,
   }) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       key: key,
       padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.muted.withOpacity(0.15)),
-      ),
+      decoration: _cardDecoration(context, radius: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            AppLocalizations.of(context)!.checkoutPaymentMethod,
+            l10n.checkoutPaymentMethod,
             style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 2.h),
@@ -510,8 +510,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               Expanded(
                 child: _buildPaymentCard(
                   icon: Icons.qr_code_2_rounded,
-                  title: 'UPI',
-                  subtitle: 'Pay with Google Pay, PhonePe or Paytm',
+                  title: l10n.checkoutUpi,
+                  subtitle: l10n.checkoutUpiDesc,
                   isSelected: _paymentMethod == 'upi',
                   onTap: () => setState(() => _paymentMethod = 'upi'),
                   textTheme: textTheme,
@@ -522,8 +522,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               Expanded(
                 child: _buildPaymentCard(
                   icon: Icons.local_shipping_outlined,
-                  title: 'Cash on Delivery',
-                  subtitle: 'Pay when you receive the order',
+                  title: l10n.checkoutCod,
+                  subtitle: l10n.checkoutCodDesc,
                   isSelected: _paymentMethod == 'cod',
                   onTap: () => setState(() => _paymentMethod = 'cod'),
                   textTheme: textTheme,
@@ -542,8 +542,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ),
             child: Text(
               _paymentMethod == 'upi'
-                  ? 'UPI selected. You can pay using any UPI app after review.'
-                  : 'Cash on Delivery selected. No card is required.',
+                  ? l10n.checkoutUpiSelectedNote
+                  : l10n.checkoutCodSelectedNote,
               style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
             ),
           ),
@@ -611,7 +611,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     TextTheme textTheme, {
     required Key key,
   }) {
-    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       key: key,
@@ -619,16 +619,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       children: [
         Container(
           padding: EdgeInsets.all(4.w),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.muted.withOpacity(0.15)),
-          ),
+          decoration: _cardDecoration(context, radius: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context)!.checkoutOrderReview,
+                l10n.checkoutOrderReview,
                 style: textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -711,21 +707,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         SizedBox(height: 2.h),
         Container(
           padding: EdgeInsets.all(4.w),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.muted.withOpacity(0.15)),
-          ),
+          decoration: _cardDecoration(context, radius: 24),
           child: Column(
             children: [
               _buildSummaryLine(
-                'Subtotal',
+                l10n.cartSubtotal,
                 '\$${_subtotal.toStringAsFixed(2)}',
                 textTheme,
               ),
               SizedBox(height: 1.4.h),
               _buildSummaryLine(
-                'Delivery Fee',
+                l10n.cartDeliveryFee,
                 '\$${_deliveryFee.toStringAsFixed(2)}',
                 textTheme,
               ),
@@ -733,7 +725,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               Divider(color: AppColors.muted.withOpacity(0.18)),
               SizedBox(height: 1.4.h),
               _buildSummaryLine(
-                'Total Amount',
+                l10n.checkoutTotalAmount,
                 '\$${_total.toStringAsFixed(2)}',
                 textTheme,
                 isBold: true,
@@ -744,16 +736,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         SizedBox(height: 2.h),
         Container(
           padding: EdgeInsets.all(4.w),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.muted.withOpacity(0.15)),
-          ),
+          decoration: _cardDecoration(context, radius: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppLocalizations.of(context)!.checkoutDeliveryTo,
+                l10n.checkoutDeliveryTo,
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -767,7 +755,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
               SizedBox(height: 0.6.h),
               Text(
-                _formattedAddress,
+                _formattedAddress(l10n),
                 style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
               ),
             ],
@@ -776,22 +764,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         SizedBox(height: 2.h),
         Container(
           padding: EdgeInsets.all(4.w),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.muted.withOpacity(0.15)),
-          ),
+          decoration: _cardDecoration(context, radius: 24),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                AppLocalizations.of(context)!.checkoutPaymentMethod,
+                l10n.checkoutPaymentMethod,
                 style: textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
-                _paymentTitle,
+                _paymentTitle(l10n),
                 style: textTheme.bodyLarge?.copyWith(
                   color: AppColors.primary,
                   fontWeight: FontWeight.bold,
@@ -805,17 +789,22 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Widget _buildInfoTile({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required String value,
     required TextTheme textTheme,
     int valueMaxLines = 2,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(3.5.w),
       decoration: BoxDecoration(
-        color: AppColors.background.withOpacity(0.04),
+        color: isDark
+            ? theme.scaffoldBackgroundColor
+            : AppColors.primary.withOpacity(0.05),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.muted.withOpacity(0.12)),
       ),
@@ -910,14 +899,36 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 : (isLastStep ? _placeOrder : _goNext),
             child: Text(
               _isSubmitting
-                  ? 'Placing Order...'
-                  : (isLastStep ? 'Place Order Now' : 'Next'),
+                  ? AppLocalizations.of(context)!.checkoutPlacingOrder
+                  : (isLastStep
+                        ? AppLocalizations.of(context)!.checkoutPlaceOrderNow
+                        : AppLocalizations.of(context)!.checkoutNext),
               style: textTheme.bodyLarge?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 20}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? null
+          : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
         ),
       ],
     );

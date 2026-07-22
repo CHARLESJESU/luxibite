@@ -1,10 +1,9 @@
 import '../../../core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/styles/logger.dart';
 import 'order_history_controller.dart';
 import 'Order%20Detail/order_detail_screen.dart';
 
@@ -66,6 +65,20 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                             onSelected: (selected) {
                               if (selected) controller.setFilterStatus(status);
                             },
+                            showCheckmark: false,
+                            selectedColor: AppColors.primary,
+                            backgroundColor: theme.cardColor,
+                            side: BorderSide(
+                              color: state.filterStatus == status
+                                  ? AppColors.primary
+                                  : AppColors.muted.withOpacity(0.3),
+                            ),
+                            labelStyle: textTheme.bodySmall?.copyWith(
+                              color: state.filterStatus == status
+                                  ? AppColors.white
+                                  : AppColors.muted,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       )
@@ -75,9 +88,15 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
           // Orders list
           Expanded(
             child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.primary,
+                      ),
+                    ),
+                  )
                 : state.errorMessage != null
-                ? Center(child: Text(state.errorMessage!))
+                ? _buildErrorState(context, textTheme, state.errorMessage!, controller)
                 : state.filteredOrders.isEmpty
                 ? _buildEmptyState(context, textTheme)
                 : ListView.builder(
@@ -93,6 +112,48 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(
+    BuildContext context,
+    TextTheme textTheme,
+    String message,
+    OrderHistoryController controller,
+  ) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.error_outline, size: 16.w, color: Colors.red[400]),
+            SizedBox(height: 2.h),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+            ),
+            SizedBox(height: 2.h),
+            ElevatedButton(
+              onPressed: () => controller.loadOrders(),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: Text(
+                AppLocalizations.of(context)!.menuRetry,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -131,11 +192,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
     return Container(
       margin: EdgeInsets.only(bottom: 2.h),
       padding: EdgeInsets.all(3.w),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -192,7 +249,7 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Items (${order.items.length})',
+                '${AppLocalizations.of(context)!.orderItemsLabel} (${order.items.length})',
                 style: textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -292,6 +349,26 @@ class _OrderHistoryScreenState extends ConsumerState<OrderHistoryScreen> {
         Text(
           time,
           style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+        ),
+      ],
+    );
+  }
+
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 15}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? null
+          : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
         ),
       ],
     );

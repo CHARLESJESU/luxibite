@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/services/featureapiconnection/api_service.dart';
+import '../../../core/styles/logger.dart';
 import 'restaurant_select_screen.dart';
 
 class RestaurantDetailScreen extends ConsumerStatefulWidget {
@@ -20,6 +21,7 @@ class _RestaurantDetailScreenState
   Map<String, dynamic>? _data;
   bool _loading = true;
   bool _hasLinked = false;
+  bool _unlinking = false;
 
   @override
   void initState() {
@@ -51,8 +53,7 @@ class _RestaurantDetailScreenState
       }
     } catch (e) {
       // ignore server errors and fall back to local storage
-      // ignore: avoid_print
-      print('getUserDetails error, falling back to local: $e');
+      appLogger.w('getUserDetails error, falling back to local: $e');
     }
 
     // fallback to local storage if server didn't provide linked code
@@ -85,8 +86,7 @@ class _RestaurantDetailScreenState
         _data = resp.data?['responseData'] ?? resp.data;
       });
     } catch (e) {
-      // ignore: avoid_print
-      print('Restaurant details load error: $e');
+      appLogger.e('Restaurant details load error', error: e);
     }
 
     setState(() {
@@ -94,28 +94,41 @@ class _RestaurantDetailScreenState
     });
   }
 
-  Future<void> _unlink() async {
-    final storage = ref.read(storageServiceProvider);
-    final map = await storage.get() ?? <String, dynamic>{};
-    map['linkedrestaurantcode'] = '0';
-    await storage.save(map);
-
-    // update server-side linked restaurant to null
-    try {
-      final userCode = await storage.getUserCode();
-      if (userCode != null && userCode.isNotEmpty) {
-        final api = ref.read(apiServiceProvider);
-        await api.updateLinkedRestaurantCode(
-          userCode: userCode,
-          restaurantCode: null,
-        );
-      }
-    } catch (e) {
-      // ignore: avoid_print
-      print('Error unlinking on server: $e');
+  Future<void> _linkAnother() async {
+    final res = await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const RestaurantSelectScreen()));
+    if (res == true) {
+      await _load();
     }
+  }
 
-    await _load();
+  Future<void> _unlink() async {
+    setState(() => _unlinking = true);
+    try {
+      final storage = ref.read(storageServiceProvider);
+      final map = await storage.get() ?? <String, dynamic>{};
+      map['linkedrestaurantcode'] = '0';
+      await storage.save(map);
+
+      // update server-side linked restaurant to null
+      try {
+        final userCode = await storage.getUserCode();
+        if (userCode != null && userCode.isNotEmpty) {
+          final api = ref.read(apiServiceProvider);
+          await api.updateLinkedRestaurantCode(
+            userCode: userCode,
+            restaurantCode: null,
+          );
+        }
+      } catch (e) {
+        appLogger.e('Error unlinking on server', error: e);
+      }
+
+      await _load();
+    } finally {
+      if (mounted) setState(() => _unlinking = false);
+    }
   }
 
   @override
@@ -123,71 +136,148 @@ class _RestaurantDetailScreenState
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final l10n = AppLocalizations.of(context)!;
+    final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.restDetailTitle),
-      ),
-      body: Padding(
-        padding: EdgeInsets.all(4.w),
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _hasLinked && _data != null
-            ? Column(
+    BoxDecoration cardDecoration({double radius = 20}) => BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? null
+          : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
+
+    Widget detailRow(IconData icon, String label, String value) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: 1.8.h),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: AppColors.primary, size: 4.5.w),
+            SizedBox(width: 3.w),
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _data?['restaurantName'] ?? '',
-                    style: textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    label,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  SizedBox(height: 1.h),
+                  SizedBox(height: 0.3.h),
                   Text(
-                    'Type: ${_data?['restaurantType'] ?? ''}',
-                    style: textTheme.bodyLarge,
-                  ),
-                  SizedBox(height: 1.h),
-                  Text(
-                    'Contact: ${_data?['restaurantcontactNumber'] ?? ''}',
-                    style: textTheme.bodyLarge,
-                  ),
-                  SizedBox(height: 1.h),
-                  Text(
-                    'Opening: ${_data?['openingTime'] ?? ''} - Closing: ${_data?['closingTime'] ?? ''}',
-                    style: textTheme.bodyLarge,
-                  ),
-                  SizedBox(height: 1.h),
-                  Text(
-                    l10n.restAddressLabel,
-                    style: textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+                    value.isEmpty ? '—' : value,
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  SizedBox(height: 0.5.h),
-                  _buildAddress(_data?['address']),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        backgroundColor: theme.appBarTheme.backgroundColor ?? theme.cardColor,
+        elevation: 0,
+        centerTitle: true,
+        title: Text(
+          l10n.restDetailTitle,
+          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _hasLinked && _data != null
+          ? SingleChildScrollView(
+              padding: EdgeInsets.all(5.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(4.w),
+                    decoration: cardDecoration(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(3.w),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Icon(
+                                Icons.storefront,
+                                color: AppColors.primary,
+                                size: 8.w,
+                              ),
+                            ),
+                            SizedBox(width: 3.w),
+                            Expanded(
+                              child: Text(
+                                _data?['restaurantName'] ?? '',
+                                style: textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 3.h),
+                        detailRow(
+                          Icons.category_outlined,
+                          l10n.restTypeLabel,
+                          '${_data?['restaurantType'] ?? ''}',
+                        ),
+                        detailRow(
+                          Icons.call_outlined,
+                          l10n.restContactLabel,
+                          '${_data?['restaurantcontactNumber'] ?? ''}',
+                        ),
+                        detailRow(
+                          Icons.schedule_outlined,
+                          l10n.restHoursLabel,
+                          '${_data?['openingTime'] ?? ''} - ${_data?['closingTime'] ?? ''}',
+                        ),
+                        detailRow(
+                          Icons.location_on_outlined,
+                          l10n.restAddressLabel,
+                          _addressText(_data?['address'], l10n),
+                        ),
+                      ],
+                    ),
+                  ),
                   SizedBox(height: 3.h),
                   Row(
                     children: [
                       Expanded(
-                        child: ElevatedButton(
-                          onPressed: _hasLinked
-                              ? null
-                              : () async {
-                                  // Navigate to restaurant selection screen
-                                  final res = await Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) =>
-                                          const RestaurantSelectScreen(),
-                                    ),
-                                  );
-
-                                  if (res == true) {
-                                    await _load();
-                                  }
-                                },
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            padding: EdgeInsets.symmetric(vertical: 1.8.h),
+                            side: const BorderSide(color: AppColors.primary),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          onPressed: _linkAnother,
                           child: Text(
-                            AppLocalizations.of(context)!.restLinkAnother,
+                            l10n.restLinkAnother,
+                            style: const TextStyle(color: AppColors.primary),
                           ),
                         ),
                       ),
@@ -195,50 +285,50 @@ class _RestaurantDetailScreenState
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.redAccent,
+                            backgroundColor: Colors.red[400],
+                            padding: EdgeInsets.symmetric(vertical: 1.8.h),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                           ),
-                          onPressed: _hasLinked ? _unlink : null,
-                          child: Text(AppLocalizations.of(context)!.restUnlink),
+                          onPressed: _unlinking ? null : _unlink,
+                          child: _unlinking
+                              ? SizedBox(
+                                  width: 4.w,
+                                  height: 4.w,
+                                  child: const CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                              : Text(
+                                  l10n.restUnlink,
+                                  style: const TextStyle(color: Colors.white),
+                                ),
                         ),
                       ),
                     ],
                   ),
                 ],
-              )
-            : Center(
-                child: Text(
-                  AppLocalizations.of(context)!.restNoLinked,
-                  style: textTheme.bodyLarge,
-                ),
               ),
-      ),
+            )
+          : Center(
+              child: Text(l10n.restNoLinked, style: textTheme.bodyLarge),
+            ),
     );
   }
 
-  Widget _buildAddress(dynamic addr) {
-    if (addr == null)
-      return Text(
-        AppLocalizations.of(context)!.restNoAddress,
-        style: Theme.of(
-          context,
-        ).textTheme.bodyLarge?.copyWith(color: AppColors.muted),
-      );
+  String _addressText(dynamic addr, AppLocalizations l10n) {
+    if (addr == null) return l10n.restNoAddress;
     final building = addr['buildingNameandstreet'] ?? '';
     final area = addr['area'] ?? '';
     final city = addr['city'] ?? '';
     final state = addr['state'] ?? '';
     final country = addr['country'] ?? '';
     final pincode = addr['pincode'] ?? '';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(building),
-        SizedBox(height: 0.5.h),
-        Text('$area, $city'),
-        SizedBox(height: 0.5.h),
-        Text('$state, $country - $pincode'),
-      ],
-    );
+    return '$building, $area, $city, $state, $country - $pincode';
   }
 }

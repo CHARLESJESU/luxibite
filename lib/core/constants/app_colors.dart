@@ -17,9 +17,11 @@ class AppColors {
   static const Color white70 = Color(0xB3FFFFFF);
   static const Color muted = Color(0xFFB0B0B0);
 
-  // Light Theme
-  static const Color backgroundLight = Color(0xFFF5F5F5);
+  // Light Theme — warm neutral, professional (stone/ivory, not stark white/black)
+  static const Color backgroundLight = Color(0xFFF7F5F2);
   static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color textLight = Color(0xFF000000);
-  static const Color mutedLight = Color(0xFF666666);
+  static const Color textLight = Color(0xFF1C1917);
+  static const Color mutedLight = Color(0xFF6B6560);
+  static const Color borderLight = Color(0xFFE7E2DC);
+  static const Color secondaryLight = Color(0xFF8A2B0B);
 }

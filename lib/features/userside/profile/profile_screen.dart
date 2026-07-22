@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/storage_service.dart';
+import '../../../core/styles/app_theme.dart';
 import '../../auth/auth_controller.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
@@ -35,18 +36,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final textTheme = theme.textTheme;
     final profileState = ref.watch(profileControllerProvider);
     final profile = profileState.profile;
-    // fallback to storage values
-    final storage = ref.read(storageServiceProvider);
-    String displayName = 'User';
-    String displayEmail = '';
-    storage.get().then((m) {
-      final name = m?['username'] ?? m?['userName'] ?? m?['name'];
-      final email = m?['useremail'] ?? m?['userEmail'] ?? m?['email'];
-      if (name != null && name.toString().isNotEmpty)
-        displayName = name.toString();
-      if (email != null && email.toString().isNotEmpty)
-        displayEmail = email.toString();
-    });
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -70,12 +59,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
+            Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(vertical: 3.5.h),
+                  decoration: _cardDecoration(context, radius: 24),
                   child: Column(
                     children: [
                       Container(
-                        padding: EdgeInsets.all(2.w),
-                        decoration: BoxDecoration(
+                        padding: EdgeInsets.all(1.w),
+                        decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
                             colors: [AppColors.primary, AppColors.primaryDark],
@@ -83,24 +75,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                         child: CircleAvatar(
                           radius: 12.w,
-                          backgroundColor: AppColors.primary.withOpacity(0.2),
+                          backgroundColor: AppColors.primary.withOpacity(0.15),
                           child: Icon(
                             Icons.person,
-                            size: 15.w,
+                            size: 13.w,
                             color: AppColors.primary,
                           ),
                         ),
                       ),
                       SizedBox(height: 2.h),
                       Text(
-                        profile?.username ?? displayName,
+                        profile?.username ?? 'User',
                         style: textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       SizedBox(height: 0.5.h),
                       Text(
-                        profile?.useremail ?? displayEmail,
+                        profile?.useremail ?? '',
                         style: textTheme.bodyMedium?.copyWith(
                           color: AppColors.muted,
                         ),
@@ -201,7 +193,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 )
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.h),
-            _buildAppearanceSettings(context)
+            _buildAppearanceSettings(context, ref)
                 .animate()
                 .fadeIn(
                   delay: 450.ms,
@@ -283,6 +275,26 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 15}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? null
+          : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
+  }
+
   Widget _buildProfileMenuItem(
     BuildContext context,
     IconData icon,
@@ -296,11 +308,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.8.h),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-        ),
+        decoration: _cardDecoration(context),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -342,11 +350,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.8.h),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-      ),
+      decoration: _cardDecoration(context),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -379,17 +383,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _buildAppearanceSettings(BuildContext context) {
+  Widget _buildAppearanceSettings(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
 
+    final currentMode = ref.watch(themeProvider);
+
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.8.h),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -422,9 +424,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             spacing: 2.w,
             runSpacing: 1.h,
             children: [
-              _buildThemeChip(context, AppLocalizations.of(context)!.themeLight, Icons.light_mode),
-              _buildThemeChip(context, AppLocalizations.of(context)!.themeDark, Icons.dark_mode),
-              _buildThemeChip(context, AppLocalizations.of(context)!.themeSystem, Icons.brightness_auto),
+              _buildThemeChip(
+                context,
+                AppLocalizations.of(context)!.themeLight,
+                Icons.light_mode,
+                isSelected: currentMode == ThemeMode.light,
+                onTap: () => ref
+                    .read(themeProvider.notifier)
+                    .setThemeMode(ThemeMode.light),
+              ),
+              _buildThemeChip(
+                context,
+                AppLocalizations.of(context)!.themeDark,
+                Icons.dark_mode,
+                isSelected: currentMode == ThemeMode.dark,
+                onTap: () => ref
+                    .read(themeProvider.notifier)
+                    .setThemeMode(ThemeMode.dark),
+              ),
+              _buildThemeChip(
+                context,
+                AppLocalizations.of(context)!.themeSystem,
+                Icons.brightness_auto,
+                isSelected: currentMode == ThemeMode.system,
+                onTap: () => ref
+                    .read(themeProvider.notifier)
+                    .setThemeMode(ThemeMode.system),
+              ),
             ],
           ),
         ],
@@ -432,12 +458,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _buildThemeChip(BuildContext context, String label, IconData icon) {
+  Widget _buildThemeChip(
+    BuildContext context,
+    String label,
+    IconData icon, {
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
     final textTheme = Theme.of(context).textTheme;
-    final isSelected = label == AppLocalizations.of(context)!.themeDark;
 
     return GestureDetector(
-      onTap: () {},
+      onTap: onTap,
       child: Chip(
         label: Row(
           mainAxisSize: MainAxisSize.min,
@@ -472,9 +503,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _handleLogout(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
+    bool isLoggingOut = false;
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        return StatefulBuilder(builder: (context, setDialogState) {
         return AlertDialog(
           backgroundColor: theme.cardColor,
           shape: RoundedRectangleBorder(
@@ -507,31 +540,42 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 elevation: 0,
               ),
-              onPressed: () async {
-                Navigator.pop(context);
-                try {
-                  await ref.read(storageServiceProvider).delete();
-                  ref.read(authControllerProvider.notifier).logout();
-                  if (context.mounted) {
-                    context.go('/auth');
-                  }
-                } catch (e) {
-                  ref.read(authControllerProvider.notifier).logout();
-                  if (context.mounted) {
-                    context.go('/auth');
-                  }
-                }
-              },
-              child: Text(
-                AppLocalizations.of(context)!.homeLogout,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              onPressed: isLoggingOut
+                  ? null
+                  : () async {
+                      setDialogState(() => isLoggingOut = true);
+                      try {
+                        await ref.read(storageServiceProvider).delete();
+                        ref.read(authControllerProvider.notifier).logout();
+                      } catch (e) {
+                        ref.read(authControllerProvider.notifier).logout();
+                      } finally {
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                          context.go('/auth');
+                        }
+                      }
+                    },
+              child: isLoggingOut
+                  ? SizedBox(
+                      width: 4.w,
+                      height: 4.w,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : Text(
+                      AppLocalizations.of(context)!.homeLogout,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
             ),
           ],
         );
+        });
       },
     );
   }

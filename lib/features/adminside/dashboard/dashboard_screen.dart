@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/styles/text_styles.dart';
 import '../../auth/auth_controller.dart';
 import 'dashboard_controller.dart';
 import 'dashboard_model.dart';
@@ -37,24 +36,44 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     });
   }
 
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 16}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark ? null : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.06),
+          blurRadius: 15,
+          offset: const Offset(0, 6),
+        ),
+      ],
+    );
+  }
+
   void _showLogoutDialog(BuildContext context) {
+    final theme = Theme.of(context);
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        title: Text('Logout', style: AppTextStyles.title),
-        content: Text('Are you sure you want to logout?', style: AppTextStyles.normal),
+        backgroundColor: theme.cardColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Logout', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+        content: Text('Are you sure you want to logout?', style: theme.textTheme.bodyMedium),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: AppTextStyles.label.copyWith(color: AppColors.muted)),
+            child: Text('Cancel', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: AppColors.muted)),
           ),
           TextButton(
             onPressed: () {
               ref.read(authControllerProvider.notifier).logout();
               context.go('/auth');
             },
-            child: Text('Logout', style: AppTextStyles.label.copyWith(color: Colors.red)),
+            child: Text('Logout', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: Colors.red)),
           ),
         ],
       ),
@@ -78,15 +97,19 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     final chatState = ref.watch(chatControllerProvider);
 
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+    final theme = Theme.of(context);
 
     return Scaffold(
       key: scaffoldKey,
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       endDrawer: const AdminDrawer(),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text('Admin Dashboard', style: AppTextStyles.title),
+        title: Text(
+          'Admin Dashboard',
+          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primary),
@@ -117,6 +140,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
 
   Widget _buildBody(DashboardState state) {
+    final theme = Theme.of(context);
     if (state.isLoading && state.analytics == null) {
       return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
@@ -126,7 +150,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(state.errorMessage!, style: AppTextStyles.normal.copyWith(color: Colors.red)),
+            Text(state.errorMessage!, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.red)),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () => ref.read(dashboardControllerProvider.notifier).fetchDashboardData(),
@@ -154,7 +178,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               SizedBox(height: 3.h),
               _buildRecentOrders(analytics),
               SizedBox(height: 3.h),
-              _buildInsightsAndSummary(analytics),
+              _buildInsightsAndSummary(analytics, state),
               SizedBox(height: 4.h),
             ],
           ).animate().fadeIn(duration: 500.ms),
@@ -202,21 +226,20 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
 
   Widget _buildRevenueOverview(DashboardAnalytics analytics) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final gridColor = isDark ? AppColors.white.withOpacity(0.08) : AppColors.borderLight;
     return Container(
       padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.white.withOpacity(0.05)),
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Revenue Overview', style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.bold)),
-              Text('Last 7 Days', style: AppTextStyles.label.copyWith(color: AppColors.muted)),
+              Text('Revenue Overview', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              Text('Last 7 Days', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: AppColors.muted)),
             ],
           ),
           SizedBox(height: 4.h),
@@ -228,7 +251,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (value) => FlLine(
-                    color: AppColors.white.withOpacity(0.05),
+                    color: gridColor,
                     strokeWidth: 1,
                   ),
                 ),
@@ -248,7 +271,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                             padding: const EdgeInsets.only(top: 8.0),
                             child: Text(
                               analytics.revenueOverviewChart![index].day ?? '',
-                              style: AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.muted),
+                              style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, fontSize: 10, color: AppColors.muted),
                             ),
                           );
                         }
@@ -263,7 +286,7 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                       getTitlesWidget: (value, meta) {
                         return Text(
                           '₹${value.toInt()}',
-                          style: AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.muted),
+                          style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, fontSize: 10, color: AppColors.muted),
                         );
                       },
                     ),
@@ -295,26 +318,25 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
   }
 
   Widget _buildRecentOrders(DashboardAnalytics analytics) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final dividerColor = isDark ? AppColors.white.withOpacity(0.08) : AppColors.borderLight;
     return Container(
       padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.white.withOpacity(0.05)),
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Recent Orders', style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.bold)),
+          Text('Recent Orders', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
           SizedBox(height: 2.h),
           if (analytics.recentOrders == null || analytics.recentOrders!.isEmpty)
-            Center(child: Text('No recent orders', style: AppTextStyles.normal.copyWith(color: AppColors.muted)))
+            Center(child: Text('No recent orders', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)))
           else
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: analytics.recentOrders!.take(5).length,
-              separatorBuilder: (context, index) => Divider(color: AppColors.white.withOpacity(0.05)),
+              separatorBuilder: (context, index) => Divider(color: dividerColor),
               itemBuilder: (context, index) {
                 final order = analytics.recentOrders![index];
                 return ListTile(
@@ -327,9 +349,9 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                     ),
                     child: const Icon(Icons.shopping_bag_outlined, color: AppColors.primary, size: 20),
                   ),
-                  title: Text(order.orderCode ?? 'N/A', style: AppTextStyles.normal.copyWith(fontWeight: FontWeight.bold)),
-                  subtitle: Text('${order.createdDate} • ${order.createdTime}', style: AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.muted)),
-                  trailing: Text('₹${order.totalAmount?.toStringAsFixed(0)}', style: AppTextStyles.normal.copyWith(fontWeight: FontWeight.bold, color: AppColors.primary)),
+                  title: Text(order.orderCode ?? 'N/A', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  subtitle: Text('${order.createdDate} • ${order.createdTime}', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, fontSize: 10, color: AppColors.muted)),
+                  trailing: Text('₹${order.totalAmount?.toStringAsFixed(0)}', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold, color: AppColors.primary)),
                 );
               },
             ),
@@ -337,12 +359,12 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
-              onPressed: () {},
+              onPressed: () => context.push('/admin-orders'),
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: AppColors.white.withOpacity(0.1)),
+                side: BorderSide(color: isDark ? AppColors.white.withOpacity(0.15) : AppColors.borderLight),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text('View All Orders', style: AppTextStyles.label),
+              child: Text('View All Orders', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: theme.textTheme.bodyMedium?.color)),
             ),
           ),
         ],
@@ -350,17 +372,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
     );
   }
 
-  Widget _buildInsightsAndSummary(DashboardAnalytics analytics) {
+  Widget _buildInsightsAndSummary(DashboardAnalytics analytics, DashboardState state) {
+    final theme = Theme.of(context);
+    final summary = state.salesInsights?.salesSummary;
     return Column(
       children: [
         Container(
           width: double.infinity,
           padding: EdgeInsets.all(4.w),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.white.withOpacity(0.05)),
-          ),
+          decoration: _cardDecoration(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -368,28 +388,82 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   const Icon(Icons.auto_awesome, color: AppColors.primary, size: 20),
                   SizedBox(width: 2.w),
-                  Text('AI Sales Insights', style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.bold)),
+                  Text('AI Sales Insights', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 ],
               ),
-              SizedBox(height: 4.h),
-              Center(
-                child: Text(
-                  'No insights available at the moment.',
-                  style: AppTextStyles.label.copyWith(color: AppColors.muted),
+              SizedBox(height: 3.h),
+              if (state.isInsightsLoading)
+                Column(
+                  children: List.generate(
+                    3,
+                    (index) => Padding(
+                      padding: EdgeInsets.only(bottom: 2.h),
+                      child: Container(
+                        height: 6.h,
+                        decoration: BoxDecoration(
+                          color: AppColors.muted.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else if (state.salesInsights?.insights == null || state.salesInsights!.insights!.isEmpty)
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 2.h),
+                  child: Center(
+                    child: Text(
+                      'No insights available at the moment.',
+                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: AppColors.muted),
+                    ),
+                  ),
+                )
+              else
+                Column(
+                  children: state.salesInsights!.insights!
+                      .map(
+                        (insight) => Container(
+                          width: double.infinity,
+                          margin: EdgeInsets.only(bottom: 2.h),
+                          padding: EdgeInsets.all(3.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.06),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.lightbulb_outline, color: AppColors.primary, size: 18),
+                              SizedBox(width: 2.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      insight.title ?? '',
+                                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                                    ),
+                                    SizedBox(height: 0.5.h),
+                                    Text(
+                                      insight.insight ?? '',
+                                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
-              ),
-              SizedBox(height: 4.h),
             ],
           ),
         ),
         SizedBox(height: 2.h),
         Container(
           padding: EdgeInsets.all(4.w),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.white.withOpacity(0.05)),
-          ),
+          decoration: _cardDecoration(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -397,15 +471,15 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
                 children: [
                   const Icon(Icons.bolt, color: Colors.orangeAccent, size: 20),
                   SizedBox(width: 2.w),
-                  Text('Quick Summary', style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.bold)),
+                  Text('Quick Summary', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 ],
               ),
               SizedBox(height: 3.h),
-              _SummaryRow(label: 'Top Item', value: analytics.topSellingItems?.firstOrNull?.foodName ?? 'N/A', isBadge: true),
-              _SummaryRow(label: 'Peak Hour', value: analytics.peakOrderTimes?.firstOrNull?.hourSlot ?? 'N/A'),
-              _SummaryRow(label: 'Best Month', value: analytics.salesPerformanceChart?.firstOrNull?.month ?? 'N/A'),
-              _SummaryRow(label: 'Total Revenue', value: '₹${analytics.deliveredTotalAmount?.toStringAsFixed(0)}', isPrimary: true),
-              _SummaryRow(label: 'Total Orders', value: '${analytics.deliveredCount ?? 0}'),
+              _SummaryRow(label: 'Top Item', value: summary?.topItem ?? analytics.topSellingItems?.firstOrNull?.foodName ?? 'N/A', isBadge: true),
+              _SummaryRow(label: 'Peak Hour', value: summary?.peakHour ?? analytics.peakOrderTimes?.firstOrNull?.hourSlot ?? 'N/A'),
+              _SummaryRow(label: 'Best Month', value: summary?.bestMonth ?? analytics.salesPerformanceChart?.firstOrNull?.month ?? 'N/A'),
+              _SummaryRow(label: 'Total Revenue', value: '₹${(summary?.totalRevenue ?? analytics.deliveredTotalAmount)?.toStringAsFixed(0) ?? '0'}', isPrimary: true),
+              _SummaryRow(label: 'Total Orders', value: '${summary?.totalOrders ?? analytics.deliveredCount ?? 0}'),
             ],
           ),
         ),
@@ -429,14 +503,23 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       width: 40.w,
       margin: EdgeInsets.only(right: 4.w),
       padding: EdgeInsets.all(4.w),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.white.withOpacity(0.05)),
+        border: isDark ? null : Border.all(color: AppColors.borderLight, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.25 : 0.06),
+            blurRadius: 15,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -454,12 +537,12 @@ class _MetricCard extends StatelessWidget {
             child: Icon(icon, color: Colors.white, size: 24),
           ),
           SizedBox(height: 2.h),
-          Text(title, style: AppTextStyles.label.copyWith(color: AppColors.muted, fontSize: 11)),
+          Text(title, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold, color: AppColors.muted)),
           SizedBox(height: 0.5.h),
           FittedBox(
             child: Text(
               value,
-              style: AppTextStyles.title.copyWith(fontSize: 22, fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -488,7 +571,7 @@ class _SummaryRow extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: AppTextStyles.normal.copyWith(color: AppColors.muted)),
+          Text(label, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
           if (isBadge)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -497,14 +580,14 @@ class _SummaryRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: AppColors.primary.withOpacity(0.3)),
               ),
-              child: Text(value, style: AppTextStyles.label.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold)),
+              child: Text(value, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold)),
             )
           else
             Text(
               value,
-              style: AppTextStyles.normal.copyWith(
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: isPrimary ? AppColors.primary : AppColors.white,
+                color: isPrimary ? AppColors.primary : Theme.of(context).textTheme.bodyMedium?.color,
               ),
             ),
         ],

@@ -15,6 +15,7 @@ import '../features/adminside/restaurant/register_restaurant_screen.dart';
 import '../features/adminside/users/users_screen.dart';
 import '../features/adminside/profile/admin_profile_screen.dart';
 import '../features/adminside/dashboard/admin_chat_screen.dart';
+import '../features/adminside/menu/menu_management_screen.dart';
 
 class AppRoutes {
   static final GoRouter router = GoRouter(
@@ -67,6 +68,10 @@ class AppRoutes {
       GoRoute(
         path: '/admin/profile',
         builder: (context, state) => const AdminProfileScreen(),
+      ),
+      GoRoute(
+        path: '/admin/menu',
+        builder: (context, state) => const MenuManagementScreen(),
       ),
       GoRoute(
         path: '/admin-restaurant-select',

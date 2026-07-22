@@ -137,6 +137,18 @@ class AppLocalizations {
       _localizedStrings['privacyPolicyComingSoon'] ?? '';
   String get termsConditionsComingSoon =>
       _localizedStrings['termsConditionsComingSoon'] ?? '';
+  String get settingsChangePassword =>
+      _localizedStrings['settingsChangePassword'] ?? '';
+  String get changePasswordCurrentPassword =>
+      _localizedStrings['changePasswordCurrentPassword'] ?? '';
+  String get changePasswordNewPassword =>
+      _localizedStrings['changePasswordNewPassword'] ?? '';
+  String get changePasswordIncorrectOld =>
+      _localizedStrings['changePasswordIncorrectOld'] ?? '';
+  String get changePasswordSuccess =>
+      _localizedStrings['changePasswordSuccess'] ?? '';
+  String get changePasswordSubmit =>
+      _localizedStrings['changePasswordSubmit'] ?? '';
 
   // OTP Screen
   String get verifyOtpTitle => _localizedStrings['verifyOtpTitle'] ?? '';
@@ -222,6 +234,10 @@ class AppLocalizations {
     String get menuSearchHint => _localizedStrings['menuSearchHint'] ?? '';
   String get menuTitle => _localizedStrings['menuTitle'] ?? '';
   String get menuSmartSearch => _localizedStrings['menuSmartSearch'] ?? '';
+  String get menuRetry => _localizedStrings['menuRetry'] ?? '';
+  String get menuLoadError => _localizedStrings['menuLoadError'] ?? '';
+  String get menuViewCart => _localizedStrings['menuViewCart'] ?? '';
+  String get menuItemTaken => _localizedStrings['menuItemTaken'] ?? '';
   String get orderFilterAll => _localizedStrings['orderFilterAll'] ?? '';
   String get orderFilterDelivered => _localizedStrings['orderFilterDelivered'] ?? '';
   String get orderFilterPending => _localizedStrings['orderFilterPending'] ?? '';
@@ -237,6 +253,9 @@ class AppLocalizations {
   String get profileSupportLegal => _localizedStrings['profileSupportLegal'] ?? '';
   String get profileSettings => _localizedStrings['profileSettings'] ?? '';
   String get restAddressLabel => _localizedStrings['restAddressLabel'] ?? '';
+  String get restTypeLabel => _localizedStrings['restTypeLabel'] ?? '';
+  String get restContactLabel => _localizedStrings['restContactLabel'] ?? '';
+  String get restHoursLabel => _localizedStrings['restHoursLabel'] ?? '';
   String get restSearchHint => _localizedStrings['restSearchHint'] ?? '';
   String get checkoutCheckout => _localizedStrings['checkoutCheckout'] ?? '';
   String get checkoutNoValidItems => _localizedStrings['checkoutNoValidItems'] ?? '';
@@ -256,6 +275,65 @@ class AppLocalizations {
   String get profileRestaurantDetail => _localizedStrings['profileRestaurantDetail'] ?? '';
   String get profileNotifications => _localizedStrings['profileNotifications'] ?? '';
   String get profileAbout => _localizedStrings['profileAbout'] ?? '';
+  String get cartSubtotal => _localizedStrings['cartSubtotal'] ?? '';
+  String get cartDeliveryFee => _localizedStrings['cartDeliveryFee'] ?? '';
+  String get cartTotal => _localizedStrings['cartTotal'] ?? '';
+  String get checkoutFullName => _localizedStrings['checkoutFullName'] ?? '';
+  String get checkoutPhoneNumber =>
+      _localizedStrings['checkoutPhoneNumber'] ?? '';
+  String get checkoutNotAvailable =>
+      _localizedStrings['checkoutNotAvailable'] ?? '';
+  String get checkoutAddressNotAvailable =>
+      _localizedStrings['checkoutAddressNotAvailable'] ?? '';
+  String get checkoutUpi => _localizedStrings['checkoutUpi'] ?? '';
+  String get checkoutUpiDesc => _localizedStrings['checkoutUpiDesc'] ?? '';
+  String get checkoutCod => _localizedStrings['checkoutCod'] ?? '';
+  String get checkoutCodDesc => _localizedStrings['checkoutCodDesc'] ?? '';
+  String get checkoutUpiSelectedNote =>
+      _localizedStrings['checkoutUpiSelectedNote'] ?? '';
+  String get checkoutCodSelectedNote =>
+      _localizedStrings['checkoutCodSelectedNote'] ?? '';
+  String get checkoutTotalAmount =>
+      _localizedStrings['checkoutTotalAmount'] ?? '';
+  String get checkoutNext => _localizedStrings['checkoutNext'] ?? '';
+  String get checkoutPlaceOrderNow =>
+      _localizedStrings['checkoutPlaceOrderNow'] ?? '';
+  String get checkoutPlacingOrder =>
+      _localizedStrings['checkoutPlacingOrder'] ?? '';
+  String get checkoutAddressLabel =>
+      _localizedStrings['checkoutAddressLabel'] ?? '';
+  String get orderItemsLabel => _localizedStrings['orderItemsLabel'] ?? '';
+  String get orderDetailTitle => _localizedStrings['orderDetailTitle'] ?? '';
+  String get orderDetailQuantityPrefix =>
+      _localizedStrings['orderDetailQuantityPrefix'] ?? '';
+  String get orderDetailDeliveryAddress =>
+      _localizedStrings['orderDetailDeliveryAddress'] ?? '';
+  String get orderDetailTotalAmount =>
+      _localizedStrings['orderDetailTotalAmount'] ?? '';
+  String get orderDetailReorder => _localizedStrings['orderDetailReorder'] ?? '';
+  String get orderDetailNoItems => _localizedStrings['orderDetailNoItems'] ?? '';
+  String get adminUsers => _localizedStrings['adminUsers'] ?? '';
+  String get adminPanelTitle => _localizedStrings['adminPanelTitle'] ?? '';
+  String get adminPanelSubtitle => _localizedStrings['adminPanelSubtitle'] ?? '';
+  String get adminMenu => _localizedStrings['adminMenu'] ?? '';
+  String get menuManagementTitle => _localizedStrings['menuManagementTitle'] ?? '';
+  String get menuAddItem => _localizedStrings['menuAddItem'] ?? '';
+  String get menuEditItem => _localizedStrings['menuEditItem'] ?? '';
+  String get menuDeleteItemTitle => _localizedStrings['menuDeleteItemTitle'] ?? '';
+  String get menuDeleteItemMessage => _localizedStrings['menuDeleteItemMessage'] ?? '';
+  String get menuGenerateWithAi => _localizedStrings['menuGenerateWithAi'] ?? '';
+  String get menuEmptyTitle => _localizedStrings['menuEmptyTitle'] ?? '';
+  String get menuEmptySubtitle => _localizedStrings['menuEmptySubtitle'] ?? '';
+  String get menuFoodName => _localizedStrings['menuFoodName'] ?? '';
+  String get menuFoodCategory => _localizedStrings['menuFoodCategory'] ?? '';
+  String get menuCost => _localizedStrings['menuCost'] ?? '';
+  String get menuImageUrl => _localizedStrings['menuImageUrl'] ?? '';
+  String get menuDescription => _localizedStrings['menuDescription'] ?? '';
+  String get menuIsAvailable => _localizedStrings['menuIsAvailable'] ?? '';
+  String get menuSave => _localizedStrings['menuSave'] ?? '';
+  String get menuCancel => _localizedStrings['menuCancel'] ?? '';
+  String get menuDelete => _localizedStrings['menuDelete'] ?? '';
+  String get menuFieldRequired => _localizedStrings['menuFieldRequired'] ?? '';
 
   String translate(String key) {
     return _localizedStrings[key] ?? key;

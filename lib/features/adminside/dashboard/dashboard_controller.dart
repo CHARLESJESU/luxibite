@@ -46,6 +46,7 @@ class DashboardController extends Notifier<DashboardState> {
           analytics: analytics,
           isRestaurantNotFound: false,
         );
+        fetchSalesInsights(restaurantCode.toString());
       } else {
         final statusDescription = response.data?['statusDescription']?.toString() ?? '';
         final isNotFound = statusDescription.toLowerCase().contains('restaurant not found') || 
@@ -63,6 +64,27 @@ class DashboardController extends Notifier<DashboardState> {
         isLoading: false,
         errorMessage: 'An error occurred while fetching dashboard data',
       );
+    }
+  }
+
+  Future<void> fetchSalesInsights(String restaurantCode) async {
+    state = state.copyWith(isInsightsLoading: true);
+    try {
+      final apiService = ref.read(apiServiceProvider);
+      final response = await apiService.getSalesInsights(restaurantCode: restaurantCode);
+      final raw = response.data is Map<String, dynamic> ? response.data as Map<String, dynamic> : null;
+      final data = raw?['responseData'] ?? raw;
+      if (data is Map<String, dynamic>) {
+        state = state.copyWith(
+          isInsightsLoading: false,
+          salesInsights: SalesInsightsData.fromJson(data),
+        );
+      } else {
+        state = state.copyWith(isInsightsLoading: false);
+      }
+    } catch (e) {
+      appLogger.e('Error fetching sales insights: $e');
+      state = state.copyWith(isInsightsLoading: false);
     }
   }
 }

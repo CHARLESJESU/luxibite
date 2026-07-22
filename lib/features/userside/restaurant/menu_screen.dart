@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:dio/dio.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/styles/logger.dart';
 import 'package:myfutureapp/core/services/featureapiconnection/api_url.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -47,117 +48,38 @@ class MenuItem {
 final foodMenuProvider = FutureProvider<List<MenuItem>>((ref) async {
   final dio = Dio();
   try {
-    print('🔗 Fetching food menu from: ${ApiUrl.foodmenuUrl}');
+    appLogger.i('Fetching food menu from: ${ApiUrl.foodmenuUrl}');
     final response = await dio.get(ApiUrl.foodmenuUrl);
-    print('✅ Response status: ${response.statusCode}');
-    print('📦 Response data type: ${response.data.runtimeType}');
-    
+    appLogger.i('Food menu response status: ${response.statusCode}');
+
     if (response.statusCode == 200) {
       // Handle different API response structures
       List<dynamic> data = [];
-      
+
       if (response.data is Map) {
         // Try different possible field names for the data array
-        data = response.data['responseData'] ?? 
-                response.data['data'] ?? 
-                response.data['items'] ?? 
-                response.data['menu'] ?? 
+        data = response.data['responseData'] ??
+                response.data['data'] ??
+                response.data['items'] ??
+                response.data['menu'] ??
                 [];
-        print('✨ Using responseData field from response object');
       } else if (response.data is List) {
         // If response is directly a list
         data = response.data as List<dynamic>;
-        print('✨ Using direct list from response');
       }
-      
-      if (data.isEmpty) {
-        print('⚠️ No data found in response, using default items');
-        return _getDefaultMenuItems();
-      }
-      
+
       final items = data.map((item) => MenuItem.fromJson(item as Map<String, dynamic>)).toList();
-      print('✅ Successfully loaded ${items.length} menu items from API');
+      appLogger.i('Successfully loaded ${items.length} menu items from API');
       return items;
     }
-    
-    print('❌ Unexpected status code: ${response.statusCode}');
-    return _getDefaultMenuItems();
+
+    appLogger.w('Unexpected status code: ${response.statusCode}');
+    throw Exception('Unexpected status code: ${response.statusCode}');
   } catch (e) {
-    print('❌ Error fetching food menu: $e');
-    print('⚠️ Using fallback default menu items');
-    return _getDefaultMenuItems();
+    appLogger.e('Error fetching food menu', error: e);
+    rethrow;
   }
 });
-
-// ── Default Menu Items (Fallback) ──────────────────────────────────────
-List<MenuItem> _getDefaultMenuItems() {
-  return [
-    MenuItem(
-      id: '1',
-      foodCode: '1',
-      name: 'Cheese Pizza',
-      description: 'Fresh mozzarella, tomato sauce',
-      price: 12.99,
-      category: 'Pizza',
-    ),
-    MenuItem(
-      id: '2',
-      foodCode: '2',
-      name: 'Margherita Pizza',
-      description: 'Classic Italian pizza',
-      price: 14.99,
-      category: 'Pizza',
-    ),
-    MenuItem(
-      id: '3',
-      foodCode: '3',
-      name: 'Pepperoni Pizza',
-      description: 'Loaded with pepperoni',
-      price: 15.99,
-      category: 'Pizza',
-    ),
-    MenuItem(
-      id: '4',
-      foodCode: '4',
-      name: 'Caesar Salad',
-      description: 'Crisp romaine, parmesan',
-      price: 9.99,
-      category: 'Salads',
-    ),
-    MenuItem(
-      id: '5',
-      foodCode: '5',
-      name: 'Greek Salad',
-      description: 'Fresh vegetables, feta cheese',
-      price: 10.99,
-      category: 'Salads',
-    ),
-    MenuItem(
-      id: '6',
-      foodCode: '6',
-      name: 'Coca Cola',
-      description: 'Cold refreshing drink',
-      price: 2.99,
-      category: 'Drinks',
-    ),
-    MenuItem(
-      id: '7',
-      foodCode: '7',
-      name: 'Orange Juice',
-      description: 'Fresh orange juice',
-      price: 3.99,
-      category: 'Drinks',
-    ),
-    MenuItem(
-      id: '8',
-      foodCode: '8',
-      name: 'Fettuccine Alfredo',
-      description: 'Cream sauce pasta',
-      price: 13.99,
-      category: 'Pasta',
-    ),
-  ];
-}
 
 class MenuScreen extends ConsumerStatefulWidget {
   final Function(List<MenuItem>)? onItemsSelected;
@@ -219,7 +141,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               )
             : null,
         title: Text(
-          'Menu',
+          l10n.menuTitle,
           style: textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -238,17 +160,12 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
                 child: Container(
-                  decoration: BoxDecoration(
-                    color: theme.cardColor,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppColors.muted.withOpacity(0.2),
-                    ),
-                  ),
+                  height: 6.5.h,
+                  decoration: _cardDecoration(context, radius: 20),
                   child: TextField(
                     style: textTheme.bodyLarge,
                     decoration: InputDecoration(
-                      hintText: 'Search foods...',
+                      hintText: l10n.menuSearchHint,
                       hintStyle: textTheme.bodyMedium?.copyWith(
                         color: AppColors.muted,
                       ),
@@ -279,10 +196,12 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                           },
                           child: Container(
                             margin: EdgeInsets.only(right: 3.w),
+                            constraints: BoxConstraints(minHeight: 44),
                             padding: EdgeInsets.symmetric(
                               horizontal: 4.w,
-                              vertical: 1.h,
+                              vertical: 1.2.h,
                             ),
+                            alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: _selectedCategory == category
                                   ? AppColors.primary
@@ -292,7 +211,18 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                                 color: _selectedCategory == category
                                     ? AppColors.primary
                                     : AppColors.muted.withOpacity(0.2),
+                                width: _selectedCategory == category ? 1.5 : 1,
                               ),
+                              boxShadow: _selectedCategory == category
+                                  ? [
+                                      BoxShadow(
+                                        color: AppColors.primary
+                                            .withOpacity(0.3),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ]
+                                  : null,
                             ),
                             child: Text(
                               category,
@@ -315,11 +245,22 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               Expanded(
                 child: filteredItems.isEmpty
                     ? Center(
-                        child: Text(
-                          'No items found',
-                          style: textTheme.bodyLarge?.copyWith(
-                            color: AppColors.muted,
-                          ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.restaurant_menu,
+                              color: AppColors.muted,
+                              size: 12.w,
+                            ),
+                            SizedBox(height: 1.5.h),
+                            Text(
+                              l10n.menuNoItems,
+                              style: textTheme.bodyLarge?.copyWith(
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          ],
                         ),
                       )
                     : GridView.builder(
@@ -360,7 +301,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               ),
               SizedBox(height: 2.h),
               Text(
-                'Error loading menu',
+                l10n.menuLoadError,
                 style: textTheme.bodyLarge?.copyWith(
                   color: AppColors.muted,
                 ),
@@ -369,12 +310,15 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 onPressed: () {
                   ref.refresh(foodMenuProvider);
                 },
                 child: Text(
-                  'Retry',
+                  l10n.menuRetry,
                   style: textTheme.bodyMedium?.copyWith(
                     color: AppColors.white,
                     fontWeight: FontWeight.bold,
@@ -387,7 +331,18 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
       ),
       bottomNavigationBar: _selectedItems.isNotEmpty
           ? Container(
-              color: theme.cardColor,
+              decoration: BoxDecoration(
+                color: theme.cardColor,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(
+                      theme.brightness == Brightness.dark ? 0.3 : 0.08,
+                    ),
+                    blurRadius: 16,
+                    offset: const Offset(0, -4),
+                  ),
+                ],
+              ),
               padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
               child: SizedBox(
                 width: double.infinity,
@@ -404,7 +359,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                     widget.onItemsSelected?.call(_selectedItems);
                   },
                   child: Text(
-                    'View Cart (${_selectedItems.length} items)',
+                    '${l10n.menuViewCart} (${_selectedItems.length})',
                     style: textTheme.bodyLarge?.copyWith(
                       color: AppColors.white,
                       fontWeight: FontWeight.bold,
@@ -436,42 +391,59 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
         });
       },
       child: Container(
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(20),
+        decoration: _cardDecoration(context, radius: 20).copyWith(
           border: Border.all(
             color: item.quantity > 0
                 ? AppColors.primary
-                : AppColors.muted.withOpacity(0.2),
+                : (theme.brightness == Brightness.dark
+                      ? Colors.transparent
+                      : AppColors.borderLight),
             width: item.quantity > 0 ? 2 : 1,
           ),
           boxShadow: item.quantity > 0
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.2),
+                    color: AppColors.primary.withOpacity(0.25),
                     blurRadius: 12,
-                  )
+                    offset: const Offset(0, 4),
+                  ),
                 ]
-              : null,
+              : _cardDecoration(context).boxShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Food Image Placeholder ──────────────────────
-            Container(
-              height: 15.h,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
-                ),
+            // ── Food Image ───────────────────────────────────
+            ClipRRect(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(19),
+                topRight: Radius.circular(19),
               ),
-              child: Icon(
-                Icons.restaurant_menu,
-                color: AppColors.primary,
-                size: 8.w,
+              child: SizedBox(
+                height: 15.h,
+                width: double.infinity,
+                child: item.imageUrl != null && item.imageUrl!.isNotEmpty
+                    ? Image.network(
+                        item.imageUrl!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            Container(
+                              color: AppColors.primary.withOpacity(0.1),
+                              child: Icon(
+                                Icons.image_not_supported,
+                                color: AppColors.primary,
+                                size: 8.w,
+                              ),
+                            ),
+                      )
+                    : Container(
+                        color: AppColors.primary.withOpacity(0.1),
+                        child: Icon(
+                          Icons.restaurant_menu,
+                          color: AppColors.primary,
+                          size: 8.w,
+                        ),
+                      ),
               ),
             ),
 
@@ -488,7 +460,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        fontSize: 10.sp,
+                        fontSize: 12.sp,
                       ),
                     ),
                     SizedBox(height: 0.5.h),
@@ -498,7 +470,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall?.copyWith(
                         color: AppColors.muted,
-                        fontSize: 8.sp,
+                        fontSize: 10.5.sp,
                       ),
                     ),
                     const Spacer(),
@@ -539,6 +511,26 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 15}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? null
+          : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
     );
   }
 }

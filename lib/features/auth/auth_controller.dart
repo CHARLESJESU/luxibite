@@ -143,6 +143,7 @@ class AuthController extends Notifier<AuthState> {
   }
 
   void logout() async {
+    state = AuthLoading();
     try {
       final storageService = ref.read(storageServiceProvider);
       await storageService.delete();

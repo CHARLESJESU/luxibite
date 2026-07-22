@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
 
 class AuthPrimaryButton extends StatelessWidget {
@@ -64,7 +64,7 @@ class AuthPrimaryButton extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           if (icon != null) ...[
-                            Icon(icon, color: Colors.white, size: 5.w),
+                            Icon(icon!, color: Colors.white, size: 5.w),
                             SizedBox(width: 2.w),
                           ],
                           Text(

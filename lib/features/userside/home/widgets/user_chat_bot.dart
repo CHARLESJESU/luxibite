@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/styles/text_styles.dart';
 import '../user_chat_controller.dart';
-import '../../../../features/adminside/dashboard/chat_model.dart';
 
 class UserChatBot extends ConsumerStatefulWidget {
   const UserChatBot({Key? key}) : super(key: key);
@@ -35,6 +34,29 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
     super.dispose();
   }
 
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _panelDecoration(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(
+        color: isDark
+            ? AppColors.primary.withOpacity(0.3)
+            : AppColors.borderLight,
+        width: 1.5,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.4 : 0.12),
+          blurRadius: 25,
+          offset: const Offset(0, 10),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(userChatControllerProvider);
@@ -49,29 +71,15 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
         child: Container(
           width: 85.w,
           height: 60.h,
-          decoration: BoxDecoration(
-            color: AppColors.surface.withOpacity(0.98),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: AppColors.primary.withOpacity(0.3),
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.4),
-                blurRadius: 25,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
+          decoration: _panelDecoration(context),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(24),
             child: Column(
               children: [
                 _buildHeader(context),
-                Expanded(child: _buildChatList(chatState)),
-                if (chatState.isLoading) _buildLoadingIndicator(),
-                _buildInputArea(chatState),
+                Expanded(child: _buildChatList(context, chatState)),
+                if (chatState.isLoading) _buildLoadingIndicator(context),
+                _buildInputArea(context, chatState),
               ],
             ),
           ),
@@ -88,8 +96,8 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
   Widget _buildHeader(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
           colors: [AppColors.primary, AppColors.primaryDark],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -120,8 +128,8 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
                 Text(
                   'Online to help you',
                   style: AppTextStyles.label.copyWith(
-                    color: Colors.white.withOpacity(0.8),
-                    fontSize: 9.sp,
+                    color: Colors.white.withOpacity(0.85),
+                    fontSize: 11.sp,
                   ),
                 ),
               ],
@@ -136,7 +144,10 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
     );
   }
 
-  Widget _buildChatList(UserChatState state) {
+  Widget _buildChatList(BuildContext context, UserChatState state) {
+    final theme = Theme.of(context);
+    final textColor = theme.textTheme.bodyMedium?.color;
+
     if (state.messages.isEmpty) {
       return Center(
         child: Column(
@@ -145,12 +156,15 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
             Icon(
               Icons.chat_bubble_outline,
               size: 40.sp,
-              color: AppColors.muted.withOpacity(0.3),
+              color: AppColors.muted.withOpacity(0.5),
             ),
             SizedBox(height: 2.h),
             Text(
               'Welcome to LuxeBite!',
-              style: AppTextStyles.normal.copyWith(color: AppColors.muted, fontWeight: FontWeight.bold),
+              style: AppTextStyles.normal.copyWith(
+                color: textColor,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             SizedBox(height: 1.h),
             Padding(
@@ -158,9 +172,7 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
               child: Text(
                 'How can I help you explore our menu today?',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.label.copyWith(
-                  color: AppColors.muted.withOpacity(0.7),
-                ),
+                style: AppTextStyles.label.copyWith(color: AppColors.muted),
               ),
             ),
           ],
@@ -169,6 +181,8 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+
+    final isDark = theme.brightness == Brightness.dark;
 
     return ListView.builder(
       controller: _scrollController,
@@ -185,7 +199,11 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
             constraints: BoxConstraints(maxWidth: 70.w),
             padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.2.h),
             decoration: BoxDecoration(
-              color: isUser ? AppColors.primary : AppColors.white.withOpacity(0.08),
+              color: isUser
+                  ? AppColors.primary
+                  : (isDark
+                        ? Colors.white.withOpacity(0.08)
+                        : AppColors.muted.withOpacity(0.12)),
               borderRadius: BorderRadius.only(
                 topLeft: const Radius.circular(16),
                 topRight: const Radius.circular(16),
@@ -196,7 +214,7 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
             child: Text(
               message.content,
               style: AppTextStyles.normal.copyWith(
-                color: Colors.white,
+                color: isUser ? Colors.white : textColor,
                 fontSize: 11.sp,
               ),
             ),
@@ -206,7 +224,8 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
     );
   }
 
-  Widget _buildLoadingIndicator() {
+  Widget _buildLoadingIndicator(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
       child: Row(
@@ -214,10 +233,13 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
             decoration: BoxDecoration(
-              color: AppColors.white.withOpacity(0.05),
+              color: isDark
+                  ? Colors.white.withOpacity(0.05)
+                  : AppColors.muted.withOpacity(0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(
                   width: 12,
@@ -240,12 +262,20 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
     );
   }
 
-  Widget _buildInputArea(UserChatState state) {
+  Widget _buildInputArea(BuildContext context, UserChatState state) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.textTheme.bodyMedium?.color;
+
     return Container(
       padding: EdgeInsets.all(3.w),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.white.withOpacity(0.1))),
+        color: theme.cardColor,
+        border: Border(
+          top: BorderSide(
+            color: isDark ? Colors.white12 : AppColors.borderLight,
+          ),
+        ),
       ),
       child: Row(
         children: [
@@ -253,15 +283,20 @@ class _UserChatBotState extends ConsumerState<UserChatBot> {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 4.w),
               decoration: BoxDecoration(
-                color: AppColors.white.withOpacity(0.05),
+                color: isDark
+                    ? Colors.white.withOpacity(0.05)
+                    : AppColors.muted.withOpacity(0.08),
                 borderRadius: BorderRadius.circular(30),
+                border: isDark
+                    ? null
+                    : Border.all(color: AppColors.borderLight),
               ),
               child: TextField(
                 controller: _messageController,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: textColor),
                 decoration: InputDecoration(
                   hintText: 'Ask LuxeBite AI...',
-                  hintStyle: TextStyle(color: AppColors.muted.withOpacity(0.5)),
+                  hintStyle: TextStyle(color: AppColors.muted.withOpacity(0.7)),
                   border: InputBorder.none,
                 ),
                 onSubmitted: (_) => _handleSend(),

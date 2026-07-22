@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_toast_notification/flutter_toast_notification.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../constants/app_colors.dart';
 
 /// Centralised toast helper for the app.

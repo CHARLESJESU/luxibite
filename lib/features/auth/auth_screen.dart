@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../core/styles/toastification.dart';
 import 'auth_controller.dart';
@@ -17,8 +18,10 @@ class AuthScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _autovalidate = false;
 
   @override
   void dispose() {
@@ -28,13 +31,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   void _handleLogin() async {
+    setState(() => _autovalidate = true);
+    if (!_formKey.currentState!.validate()) return;
+
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
-
-    if (email.isEmpty || password.isEmpty) {
-      AppToast.failure(context, 'Please enter email and password');
-      return;
-    }
 
     await ref.read(authControllerProvider.notifier).login(email, password);
   }
@@ -111,36 +112,61 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 title: localizations.appTitle,
                 subtitle: localizations.appSubtitle,
                 showBackButton: false,
-              ),
+              ).animate().fadeIn(duration: 350.ms),
 
               SizedBox(height: 4.h),
 
               // Form section
-              AuthFormSection(
-                spacing: 2.0,
-                children: [
-                  AuthInputField(
-                    label: localizations.usernameLabel,
-                    hintText: localizations.usernameHint,
-                    prefixIcon: Icons.person_outline,
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    margin: EdgeInsets.zero,
+              Form(
+                key: _formKey,
+                child: AuthFormSection(
+                  spacing: 2.0,
+                  children: [
+                    AuthInputField(
+                      label: localizations.usernameLabel,
+                      hintText: localizations.usernameHint,
+                      prefixIcon: Icons.person_outline,
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      margin: EdgeInsets.zero,
+                      autovalidateMode: _autovalidate
+                          ? AutovalidateMode.onUserInteraction
+                          : AutovalidateMode.disabled,
+                      validator: (value) {
+                        final v = value?.trim() ?? '';
+                        if (v.isEmpty) return 'Email is required';
+                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)) {
+                          return 'Enter a valid email';
+                        }
+                        return null;
+                      },
+                    ),
+                    AuthPasswordField(
+                      label: localizations.passwordLabel,
+                      hintText: localizations.passwordHint,
+                      controller: _passwordController,
+                      margin: EdgeInsets.zero,
+                      autovalidateMode: _autovalidate
+                          ? AutovalidateMode.onUserInteraction
+                          : AutovalidateMode.disabled,
+                      validator: (value) {
+                        if ((value ?? '').isEmpty) return 'Password is required';
+                        return null;
+                      },
+                    ),
+                    AuthPrimaryButton(
+                      text: localizations.signIn,
+                      onPressed: authState is AuthLoading ? null : _handleLogin,
+                      isLoading: authState is AuthLoading,
+                      margin: EdgeInsets.zero,
+                    ),
+                  ],
+                ),
+              ).animate().fadeIn(delay: 100.ms, duration: 350.ms).slideY(
+                    begin: 0.08,
+                    end: 0,
+                    curve: Curves.easeOut,
                   ),
-                  AuthPasswordField(
-                    label: localizations.passwordLabel,
-                    hintText: localizations.passwordHint,
-                    controller: _passwordController,
-                    margin: EdgeInsets.zero,
-                  ),
-                  AuthPrimaryButton(
-                    text: localizations.signIn,
-                    onPressed: authState is AuthLoading ? null : _handleLogin,
-                    isLoading: authState is AuthLoading,
-                    margin: EdgeInsets.zero,
-                  ),
-                ],
-              ),
 
               SizedBox(height: 2.h),
 

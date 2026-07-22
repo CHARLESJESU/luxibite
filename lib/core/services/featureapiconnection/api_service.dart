@@ -254,6 +254,142 @@ class ApiService {
     }
   }
 
+  Future<Response> getSalesInsights({required String restaurantCode}) async {
+    try {
+      final url = '${ApiUrl.baseUrl}/api/admin/sales-insight';
+      final payload = {'restaurantCode': restaurantCode};
+      appLogger.d('Sales Insights API Payload: $payload');
+      final response = await _dio.post(url, data: payload);
+      appLogger.d('Sales Insights API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      appLogger.e('Sales Insights API Error', error: e);
+      rethrow;
+    }
+  }
+
+  Future<Response> changePassword({
+    required String userCode,
+    required String newPassword,
+  }) async {
+    try {
+      final url = '${ApiUrl.baseUrl}/api/Myfuture/user/$userCode/password';
+      final payload = {'newPassword': newPassword};
+      appLogger.d('Change Password API URL: $url');
+      final response = await _dio.put(url, data: payload);
+      appLogger.d('Change Password API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      appLogger.e('Change Password API Error', error: e);
+      rethrow;
+    }
+  }
+
+  Future<Response> addFoodItem({
+    required String foodname,
+    required double cost,
+    required String foodimage,
+    required String modeoffood,
+    required String foodcategory,
+    required String fooddescription,
+    required bool isAvailable,
+    required String restaurantCode,
+  }) async {
+    try {
+      final payload = {
+        'foodname': foodname,
+        'cost': cost,
+        'foodimage': foodimage,
+        'modeoffood': modeoffood,
+        'foodcategory': foodcategory,
+        'fooddescription': fooddescription,
+        'isAvailable': isAvailable,
+        'restaurantCode': restaurantCode,
+      };
+      appLogger.d('Add Food Item API Payload: $payload');
+      final response = await _dio.post(ApiUrl.addFoodItemUrl, data: payload);
+      appLogger.d('Add Food Item API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      appLogger.e('Add Food Item API Error', error: e);
+      rethrow;
+    }
+  }
+
+  Future<Response> editFoodItem({
+    required String restaurantCode,
+    required String foodCode,
+    required String foodname,
+    required double cost,
+    required String foodimage,
+    required String modeoffood,
+    required String foodcategory,
+    required String fooddescription,
+    required bool isAvailable,
+  }) async {
+    try {
+      final url = ApiUrl.editFoodItemUrl(restaurantCode, foodCode);
+      final payload = {
+        'foodname': foodname,
+        'cost': cost,
+        'foodimage': foodimage,
+        'modeoffood': modeoffood,
+        'foodcategory': foodcategory,
+        'fooddescription': fooddescription,
+        'isAvailable': isAvailable,
+        'restaurantCode': restaurantCode,
+      };
+      appLogger.d('Edit Food Item API URL: $url');
+      appLogger.d('Edit Food Item API Payload: $payload');
+      final response = await _dio.put(url, data: payload);
+      appLogger.d('Edit Food Item API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      appLogger.e('Edit Food Item API Error', error: e);
+      rethrow;
+    }
+  }
+
+  Future<Response> deleteFoodItem({
+    required String restaurantCode,
+    required String foodCode,
+  }) async {
+    try {
+      final url = ApiUrl.deleteFoodItemUrl(restaurantCode, foodCode);
+      appLogger.d('Delete Food Item API URL: $url');
+      final response = await _dio.delete(url);
+      appLogger.d('Delete Food Item API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      appLogger.e('Delete Food Item API Error', error: e);
+      rethrow;
+    }
+  }
+
+  Future<Response> generateDescription({
+    required String foodname,
+    required String foodcategory,
+    required String modeoffood,
+  }) async {
+    try {
+      final payload = {
+        'foodname': foodname,
+        'foodcategory': foodcategory,
+        'modeoffood': modeoffood,
+      };
+      appLogger.d('Generate Description API Payload: $payload');
+      final response = await _dio.post(
+        ApiUrl.generateDescriptionUrl,
+        data: payload,
+      );
+      appLogger.d('Generate Description API Response: ${response.data}');
+      return response;
+    } catch (e) {
+      appLogger.e('Generate Description API Error', error: e);
+      rethrow;
+    }
+  }
+
   Future<Response> postUserChat({
     required String userCode,
     required String restaurantCode,

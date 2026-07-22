@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/styles/text_styles.dart';
 import 'chat_controller.dart';
 import 'chat_model.dart';
 
@@ -40,11 +39,12 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
   @override
   Widget build(BuildContext context) {
     final chatState = ref.watch(chatControllerProvider);
+    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: theme.cardColor,
         elevation: 0,
         title: Row(
           children: [
@@ -66,15 +66,16 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
               children: [
                 Text(
                   'AI Assistant',
-                  style: AppTextStyles.subtitle.copyWith(
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   'Always online',
-                  style: AppTextStyles.label.copyWith(
-                    color: Colors.green,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.bold,
                     fontSize: 10,
+                    color: Colors.green,
                   ),
                 ),
               ],
@@ -82,7 +83,7 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
           ],
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.white),
+          icon: Icon(Icons.arrow_back, color: theme.textTheme.bodyMedium?.color),
           onPressed: () => context.pop(),
         ),
         actions: [
@@ -95,15 +96,18 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
       ),
       body: Column(
         children: [
-          Expanded(child: _buildChatList(chatState)),
-          if (chatState.isLoading) _buildLoadingIndicator(),
-          _buildInputArea(chatState),
+          Expanded(child: _buildChatList(context, chatState)),
+          if (chatState.isLoading) _buildLoadingIndicator(context),
+          _buildInputArea(context, chatState),
         ],
       ),
     );
   }
 
-  Widget _buildChatList(ChatState state) {
+  Widget _buildChatList(BuildContext context, ChatState state) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final textColor = theme.textTheme.bodyMedium?.color;
     if (state.messages.isEmpty) {
       return Center(
         child: Column(
@@ -117,12 +121,13 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
             SizedBox(height: 3.h),
             Text(
               'No messages yet',
-              style: AppTextStyles.subtitle.copyWith(color: AppColors.muted),
+              style: theme.textTheme.titleMedium?.copyWith(color: AppColors.muted),
             ),
             SizedBox(height: 1.h),
             Text(
               'Start a conversation with your AI business partner',
-              style: AppTextStyles.label.copyWith(
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.bold,
                 color: AppColors.muted.withOpacity(0.7),
               ),
             ),
@@ -148,16 +153,17 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
             constraints: BoxConstraints(maxWidth: 75.w),
             padding: EdgeInsets.all(4.w),
             decoration: BoxDecoration(
-              color: isUser ? AppColors.primary : AppColors.surface,
+              color: isUser ? AppColors.primary : theme.cardColor,
               borderRadius: BorderRadius.only(
                 topLeft: const Radius.circular(20),
                 topRight: const Radius.circular(20),
                 bottomLeft: Radius.circular(isUser ? 20 : 4),
                 bottomRight: Radius.circular(isUser ? 4 : 20),
               ),
+              border: isUser || isDark ? null : Border.all(color: AppColors.borderLight),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
+                  color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
                   blurRadius: 5,
                   offset: const Offset(0, 2),
                 ),
@@ -168,15 +174,16 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
               children: [
                 Text(
                   message.content,
-                  style: AppTextStyles.normal.copyWith(
-                    color: isUser ? Colors.white : AppColors.white,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: isUser ? Colors.white : textColor,
                   ),
                 ),
                 SizedBox(height: 0.5.h),
                 Text(
                   _formatTime(message.timestamp),
-                  style: AppTextStyles.label.copyWith(
-                    fontSize: 8.sp,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 10,
                     color: isUser
                         ? Colors.white.withOpacity(0.7)
                         : AppColors.muted,
@@ -194,7 +201,8 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
     return '${time.hour}:${time.minute.toString().padLeft(2, '0')}';
   }
 
-  Widget _buildLoadingIndicator() {
+  Widget _buildLoadingIndicator(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.h),
       alignment: Alignment.centerLeft,
@@ -202,7 +210,7 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
           Container(
                 padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.5.h),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: theme.cardColor,
                   borderRadius: BorderRadius.circular(15),
                 ),
                 child: Row(
@@ -221,7 +229,8 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
                     SizedBox(width: 3.w),
                     Text(
                       'Thinking...',
-                      style: AppTextStyles.label.copyWith(
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
                         color: AppColors.muted,
                       ),
                     ),
@@ -233,15 +242,17 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
     );
   }
 
-  Widget _buildInputArea(ChatState state) {
+  Widget _buildInputArea(BuildContext context, ChatState state) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
       padding: EdgeInsets.fromLTRB(4.w, 2.h, 4.w, 4.h),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: theme.cardColor,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
             blurRadius: 10,
             offset: const Offset(0, -5),
           ),
@@ -253,16 +264,18 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 5.w),
               decoration: BoxDecoration(
-                color: AppColors.background,
+                color: theme.scaffoldBackgroundColor,
                 borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: AppColors.white.withOpacity(0.05)),
+                border: Border.all(
+                  color: isDark ? AppColors.white.withOpacity(0.08) : AppColors.borderLight,
+                ),
               ),
               child: TextField(
                 controller: _messageController,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: theme.textTheme.bodyMedium?.color),
                 decoration: InputDecoration(
                   hintText: 'Ask about your business...',
-                  hintStyle: AppTextStyles.label.copyWith(
+                  hintStyle: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.muted.withOpacity(0.5),
                   ),
                   border: InputBorder.none,

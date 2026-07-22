@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/locale_provider.dart';
 import '../../../core/styles/app_theme.dart';
@@ -63,7 +63,16 @@ class AuthGradientHeader extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Center(
-                    child: Icon(icon, color: AppColors.primary, size: 10.w),
+                    child: Image.asset(
+                      currentThemeMode == ThemeMode.dark
+                          ? 'assets/logos/appdarkicon-removebg-preview.png'
+                          : 'assets/logos/appicon-removebg-preview.png',
+                      width: 11.w,
+                      height: 11.w,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          Icon(icon, color: AppColors.primary, size: 10.w),
+                    ),
                   ),
                 ),
                 SizedBox(height: 2.h),

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/storage_service.dart';
+import '../../../core/styles/app_theme.dart';
 import '../../auth/auth_controller.dart';
 import '../../userside/profile/profile_controller.dart';
 import '../../userside/profile/personal_info_screen.dart';
@@ -77,23 +78,26 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
+            Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(vertical: 3.5.h),
+                  decoration: _cardDecoration(context, radius: 24),
                   child: Column(
                     children: [
                       Container(
-                        padding: EdgeInsets.all(2.w),
-                        decoration: BoxDecoration(
+                        padding: EdgeInsets.all(1.w),
+                        decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             colors: [AppColors.primary, AppColors.primaryDark],
                           ),
                         ),
                         child: CircleAvatar(
                           radius: 12.w,
-                          backgroundColor: AppColors.primary.withOpacity(0.2),
+                          backgroundColor: AppColors.primary.withOpacity(0.15),
                           child: Icon(
                             Icons.person,
-                            size: 15.w,
+                            size: 13.w,
                             color: AppColors.primary,
                           ),
                         ),
@@ -123,7 +127,6 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                   AppLocalizations.of(context)!.profileAccount,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    fontSize: 12.sp,
                   ),
                 )
                 .animate()
@@ -181,7 +184,6 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                   AppLocalizations.of(context)!.profileSettings,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    fontSize: 12.sp,
                   ),
                 )
                 .animate()
@@ -207,7 +209,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                 )
                 .slideX(begin: -0.1, end: 0, curve: Curves.easeOutQuad),
             SizedBox(height: 1.h),
-            _buildAppearanceSettings(context)
+            _buildAppearanceSettings(context, ref)
                 .animate()
                 .fadeIn(
                   delay: 450.ms,
@@ -220,7 +222,6 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                   AppLocalizations.of(context)!.profileSupportLegal,
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    fontSize: 12.sp,
                   ),
                 )
                 .animate()
@@ -289,6 +290,27 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
     );
   }
 
+  // Card decoration (bordered in light, shadow-only in dark) to match the
+  // shared design system used across userside screens.
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 15}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? null
+          : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
+  }
+
   Widget _buildProfileMenuItem(
     BuildContext context,
     IconData icon,
@@ -302,11 +324,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.8.h),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-        ),
+        decoration: _cardDecoration(context),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -348,11 +366,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.8.h),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-      ),
+      decoration: _cardDecoration(context),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -385,17 +399,14 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
     );
   }
 
-  Widget _buildAppearanceSettings(BuildContext context) {
+  Widget _buildAppearanceSettings(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
+    final currentMode = ref.watch(themeProvider);
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.8.h),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.muted.withOpacity(0.2)),
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -415,7 +426,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
               ),
               SizedBox(width: 3.w),
               Text(
-                'Appearance',
+                AppLocalizations.of(context)!.profileAppearance,
                 style: textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -428,9 +439,33 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
             spacing: 2.w,
             runSpacing: 1.h,
             children: [
-              _buildThemeChip(context, 'Light', Icons.light_mode),
-              _buildThemeChip(context, 'Dark', Icons.dark_mode),
-              _buildThemeChip(context, 'System', Icons.brightness_auto),
+              _buildThemeChip(
+                context,
+                AppLocalizations.of(context)!.themeLight,
+                Icons.light_mode,
+                isSelected: currentMode == ThemeMode.light,
+                onTap: () => ref
+                    .read(themeProvider.notifier)
+                    .setThemeMode(ThemeMode.light),
+              ),
+              _buildThemeChip(
+                context,
+                AppLocalizations.of(context)!.themeDark,
+                Icons.dark_mode,
+                isSelected: currentMode == ThemeMode.dark,
+                onTap: () => ref
+                    .read(themeProvider.notifier)
+                    .setThemeMode(ThemeMode.dark),
+              ),
+              _buildThemeChip(
+                context,
+                AppLocalizations.of(context)!.themeSystem,
+                Icons.brightness_auto,
+                isSelected: currentMode == ThemeMode.system,
+                onTap: () => ref
+                    .read(themeProvider.notifier)
+                    .setThemeMode(ThemeMode.system),
+              ),
             ],
           ),
         ],
@@ -438,12 +473,17 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
     );
   }
 
-  Widget _buildThemeChip(BuildContext context, String label, IconData icon) {
+  Widget _buildThemeChip(
+    BuildContext context,
+    String label,
+    IconData icon, {
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
     final textTheme = Theme.of(context).textTheme;
-    final isSelected = label == 'Dark'; // Simplified for now
 
     return GestureDetector(
-      onTap: () {},
+      onTap: onTap,
       child: Chip(
         label: Row(
           mainAxisSize: MainAxisSize.min,
@@ -477,7 +517,6 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
 
   void _handleLogout(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final textTheme = theme.textTheme;
     showDialog(
       context: context,
       builder: (BuildContext context) {

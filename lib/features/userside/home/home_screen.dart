@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/services/storage_service.dart';
@@ -129,17 +129,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               Row(
                                 children: [
                                   Container(
-                                    padding: EdgeInsets.all(2.w),
+                                    padding: EdgeInsets.all(1.5.w),
                                     decoration: BoxDecoration(
                                       color: AppColors.primary.withOpacity(
                                         0.15,
                                       ),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: Icon(
-                                      Icons.restaurant_menu,
-                                      color: AppColors.primary,
-                                      size: 6.w,
+                                    child: Image.asset(
+                                      theme.brightness == Brightness.dark
+                                          ? 'assets/logos/appdarkicon-removebg-preview.png'
+                                          : 'assets/logos/appicon-removebg-preview.png',
+                                      width: 7.w,
+                                      height: 7.w,
+                                      fit: BoxFit.contain,
+                                      errorBuilder: (context, error, stackTrace) =>
+                                          Icon(
+                                        Icons.restaurant_menu,
+                                        color: AppColors.primary,
+                                        size: 6.w,
+                                      ),
                                     ),
                                   ),
                                   SizedBox(width: 3.w),
@@ -459,17 +468,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             SizedBox(height: 2.h),
                             Container(
                                   padding: EdgeInsets.all(4.w),
-                                  decoration: BoxDecoration(
-                                    color: theme.cardColor,
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        blurRadius: 15,
-                                        offset: const Offset(0, 6),
-                                      ),
-                                    ],
-                                  ),
+                                  decoration: _cardDecoration(context),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -618,16 +617,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               return Container(
                                     margin: EdgeInsets.only(bottom: 2.h),
                                     padding: EdgeInsets.all(3.w),
-                                    decoration: BoxDecoration(
-                                      color: theme.cardColor,
-                                      borderRadius: BorderRadius.circular(15),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.05),
-                                          blurRadius: 10,
-                                          offset: const Offset(0, 3),
-                                        ),
-                                      ],
+                                    decoration: _cardDecoration(
+                                      context,
+                                      radius: 15,
                                     ),
                                     child: Row(
                                       children: [
@@ -787,17 +779,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Container(
                     width: 75.w,
                     padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.3),
-                          blurRadius: 30,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
+                    decoration: _cardDecoration(context, radius: 24),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -966,9 +948,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   ) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
+    bool isLoggingOut = false;
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        return StatefulBuilder(builder: (context, setDialogState) {
         return AlertDialog(
           backgroundColor: theme.cardColor,
           shape: RoundedRectangleBorder(
@@ -1001,33 +985,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 elevation: 0,
               ),
-              onPressed: () async {
-                Navigator.pop(context);
-                try {
-                  // Clear storage and logout from auth controller
-                  await ref.read(storageServiceProvider).delete();
-                  ref.read(authControllerProvider.notifier).logout();
-                  if (context.mounted) {
-                    context.go('/auth');
-                  }
-                } catch (e) {
-                  // If storage deletion fails, still logout and navigate
-                  ref.read(authControllerProvider.notifier).logout();
-                  if (context.mounted) {
-                    context.go('/auth');
-                  }
-                }
-              },
-              child: Text(
-                l10n.homeLogout,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              onPressed: isLoggingOut
+                  ? null
+                  : () async {
+                      setDialogState(() => isLoggingOut = true);
+                      try {
+                        // Clear storage and logout from auth controller
+                        await ref.read(storageServiceProvider).delete();
+                        ref.read(authControllerProvider.notifier).logout();
+                      } catch (e) {
+                        // If storage deletion fails, still logout and navigate
+                        ref.read(authControllerProvider.notifier).logout();
+                      } finally {
+                        if (context.mounted) {
+                          Navigator.pop(context);
+                          context.go('/auth');
+                        }
+                      }
+                    },
+              child: isLoggingOut
+                  ? SizedBox(
+                      width: 4.w,
+                      height: 4.w,
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : Text(
+                      l10n.homeLogout,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
             ),
           ],
         );
+        });
       },
     );
   }
@@ -1123,6 +1118,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         .tint(color: AppColors.primary.withOpacity(0.1));
   }
 
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 20}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark
+          ? null
+          : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.3 : 0.06),
+          blurRadius: 15,
+          offset: const Offset(0, 6),
+        ),
+      ],
+    );
+  }
+
   // ── Helper: Stat Card ──────────────────────────────────────────────────
   Widget _buildStatCard(
     BuildContext context,
@@ -1175,21 +1190,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final textTheme = Theme.of(context).textTheme;
     return Container(
       padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: theme.brightness == Brightness.dark
-            ? AppColors.surface
-            : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(
-              theme.brightness == Brightness.dark ? 0.3 : 0.1,
-            ),
-            blurRadius: 15,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

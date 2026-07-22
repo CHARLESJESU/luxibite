@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sizer/sizer.dart';
+import 'package:myfutureapp/core/utils/responsive.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../core/styles/text_styles.dart';
 import '../dashboard/dashboard_model.dart';
 import 'analytics_controller.dart';
 import 'analytics_state.dart';
@@ -35,31 +34,37 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
   @override
   Widget build(BuildContext context) {
     final analyticsState = ref.watch(analyticsControllerProvider);
+    final theme = Theme.of(context);
 
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       endDrawer: const AdminDrawer(),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: theme.appBarTheme.backgroundColor ?? theme.cardColor,
         elevation: 0,
-        title: Text('Restaurant Analytics', style: AppTextStyles.title),
+        title: Text(
+          'Restaurant Analytics',
+          style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primary),
             onPressed: () => ref.read(analyticsControllerProvider.notifier).fetchAnalyticsData(),
           ),
           IconButton(
-            icon: const Icon(Icons.account_circle, color: AppColors.muted),
+            icon: Icon(Icons.account_circle, color: theme.iconTheme.color?.withOpacity(0.6) ?? AppColors.muted),
             onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
           ),
         ],
       ),
-      body: _buildBody(analyticsState),
+      body: _buildBody(context, analyticsState),
     );
   }
 
-  Widget _buildBody(AnalyticsState state) {
+  Widget _buildBody(BuildContext context, AnalyticsState state) {
+    final theme = Theme.of(context);
+
     if (state.isLoading && state.analytics == null) {
       return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
@@ -69,12 +74,19 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(state.errorMessage!, style: AppTextStyles.normal.copyWith(color: Colors.red)),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8.w),
+              child: Text(
+                state.errorMessage!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.red),
+              ),
+            ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () => ref.read(analyticsControllerProvider.notifier).fetchAnalyticsData(),
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-              child: const Text('Retry'),
+              child: const Text('Retry', style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -91,13 +103,13 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSalesPerformance(analytics),
+              _buildSalesPerformance(context, analytics),
               SizedBox(height: 3.h),
-              _buildCategoryDistribution(analytics),
+              _buildCategoryDistribution(context, analytics),
               SizedBox(height: 3.h),
-              _buildTopSellingItems(analytics),
+              _buildTopSellingItems(context, analytics),
               SizedBox(height: 3.h),
-              _buildPeakOrderTimes(analytics),
+              _buildPeakOrderTimes(context, analytics),
               SizedBox(height: 4.h),
             ],
           ).animate().fadeIn(duration: 500.ms),
@@ -108,29 +120,57 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
     return const SizedBox();
   }
 
-  Widget _buildSalesPerformance(DashboardAnalytics analytics) {
+  // ── Helper: Card decoration (bordered in light, shadow-only in dark) ────
+  BoxDecoration _cardDecoration(BuildContext context, {double radius = 20}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return BoxDecoration(
+      color: theme.cardColor,
+      borderRadius: BorderRadius.circular(radius),
+      border: isDark ? null : Border.all(color: AppColors.borderLight, width: 1),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(isDark ? 0.25 : 0.06),
+          blurRadius: 15,
+          offset: const Offset(0, 6),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSalesPerformance(BuildContext context, DashboardAnalytics analytics) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final gridColor = isDark ? Colors.white.withOpacity(0.06) : AppColors.borderLight;
+    final labelStyle = theme.textTheme.bodySmall?.copyWith(fontSize: 10, color: AppColors.muted);
     final chartData = analytics.salesPerformanceChart ?? [];
     return Container(
       padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.white.withOpacity(0.05)),
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Sales Performance', style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.bold)),
+          Text(
+            'Sales Performance',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
           SizedBox(height: 4.h),
           SizedBox(
             height: 30.h,
-            child: LineChart(
+            child: chartData.isEmpty
+                ? Center(
+                    child: Text(
+                      'No sales data available',
+                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                    ),
+                  )
+                : LineChart(
               LineChartData(
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (value) => FlLine(
-                    color: AppColors.white.withOpacity(0.05),
+                    color: gridColor,
                     strokeWidth: 1,
                   ),
                 ),
@@ -146,10 +186,7 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
                         if (index >= 0 && index < chartData.length) {
                           return Padding(
                             padding: const EdgeInsets.only(top: 10.0),
-                            child: Text(
-                              chartData[index].month ?? '',
-                              style: AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.muted),
-                            ),
+                            child: Text(chartData[index].month ?? '', style: labelStyle),
                           );
                         }
                         return const SizedBox();
@@ -161,10 +198,7 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
                       showTitles: true,
                       reservedSize: 45,
                       getTitlesWidget: (value, meta) {
-                        return Text(
-                          '₹${value.toInt()}',
-                          style: AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.muted),
-                        );
+                        return Text('₹${value.toInt()}', style: labelStyle);
                       },
                     ),
                   ),
@@ -185,7 +219,7 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
                         radius: 5,
                         color: AppColors.primary,
                         strokeWidth: 2,
-                        strokeColor: AppColors.white,
+                        strokeColor: theme.cardColor,
                       ),
                     ),
                     belowBarData: BarAreaData(
@@ -209,7 +243,8 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
     );
   }
 
-  Widget _buildCategoryDistribution(DashboardAnalytics analytics) {
+  Widget _buildCategoryDistribution(BuildContext context, DashboardAnalytics analytics) {
+    final theme = Theme.of(context);
     final categories = analytics.categoryDistribution ?? [];
     final colors = [
       AppColors.primary,
@@ -223,19 +258,25 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
 
     return Container(
       padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.white.withOpacity(0.05)),
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Category Distribution', style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.bold)),
+          Text(
+            'Category Distribution',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
           SizedBox(height: 2.h),
           SizedBox(
             height: 35.h,
-            child: Stack(
+            child: categories.isEmpty
+                ? Center(
+                    child: Text(
+                      'No category data available',
+                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                    ),
+                  )
+                : Stack(
               alignment: Alignment.center,
               children: [
                 PieChart(
@@ -251,6 +292,7 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
                         title: '',
                         radius: 40,
                         badgeWidget: _Badge(
+                          context,
                           '${category.foodCategory}\n${category.quantity}',
                           size: 40,
                           borderColor: colors[index % colors.length],
@@ -265,11 +307,15 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
                   children: [
                     Text(
                       '${analytics.totalSales ?? 0}',
-                      style: AppTextStyles.title.copyWith(fontSize: 28, fontWeight: FontWeight.bold),
+                      style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     Text(
                       'TOTAL SALES',
-                      style: AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.muted, letterSpacing: 1.2),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 10,
+                        color: AppColors.muted,
+                        letterSpacing: 1.2,
+                      ),
                     ),
                   ],
                 ),
@@ -281,71 +327,95 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
     );
   }
 
-  Widget _buildTopSellingItems(DashboardAnalytics analytics) {
+  Widget _buildTopSellingItems(BuildContext context, DashboardAnalytics analytics) {
+    final theme = Theme.of(context);
     final items = analytics.topSellingItems ?? [];
     return Container(
       padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.white.withOpacity(0.05)),
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Top Selling Items', style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.bold)),
-          SizedBox(height: 3.h),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: items.length,
-            separatorBuilder: (context, index) => SizedBox(height: 2.h),
-            itemBuilder: (context, index) {
-              final item = items[index];
-              return Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.foodName ?? 'N/A', style: AppTextStyles.normal.copyWith(fontWeight: FontWeight.bold)),
-                        Text('${item.totalOrders} orders', style: AppTextStyles.label.copyWith(color: AppColors.muted)),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    '#${index + 1}',
-                    style: AppTextStyles.normal.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              );
-            },
+          Text(
+            'Top Selling Items',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
+          SizedBox(height: 3.h),
+          if (items.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 2.h),
+              child: Text(
+                'No items sold yet',
+                style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+              ),
+            )
+          else
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: items.length,
+              separatorBuilder: (context, index) => SizedBox(height: 2.h),
+              itemBuilder: (context, index) {
+                final item = items[index];
+                return Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.foodName ?? 'N/A',
+                            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            '${item.totalOrders} orders',
+                            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      '#${index + 1}',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildPeakOrderTimes(DashboardAnalytics analytics) {
+  Widget _buildPeakOrderTimes(BuildContext context, DashboardAnalytics analytics) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final labelStyle = theme.textTheme.bodySmall?.copyWith(fontSize: 10, color: AppColors.muted);
     final peakTimes = analytics.peakOrderTimes ?? [];
     return Container(
       padding: EdgeInsets.all(4.w),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.white.withOpacity(0.05)),
-      ),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Peak Order Times', style: AppTextStyles.subtitle.copyWith(fontWeight: FontWeight.bold)),
+          Text(
+            'Peak Order Times',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
           SizedBox(height: 4.h),
           SizedBox(
             height: 30.h,
-            child: BarChart(
+            child: peakTimes.isEmpty
+                ? Center(
+                    child: Text(
+                      'No order-time data available',
+                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                    ),
+                  )
+                : BarChart(
               BarChartData(
                 gridData: const FlGridData(show: false),
                 titlesData: FlTitlesData(
@@ -357,10 +427,7 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
                       showTitles: true,
                       reservedSize: 30,
                       getTitlesWidget: (value, meta) {
-                        return Text(
-                          value.toInt().toString(),
-                          style: AppTextStyles.label.copyWith(fontSize: 10, color: AppColors.muted),
-                        );
+                        return Text(value.toInt().toString(), style: labelStyle);
                       },
                     ),
                   ),
@@ -374,7 +441,7 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
                             padding: const EdgeInsets.only(top: 10.0),
                             child: Text(
                               peakTimes[index].hourSlot ?? '',
-                              style: AppTextStyles.label.copyWith(fontSize: 8, color: AppColors.muted),
+                              style: labelStyle?.copyWith(fontSize: 10),
                             ),
                           );
                         }
@@ -393,6 +460,11 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
                         color: AppColors.primary,
                         width: 18,
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                        backDrawRodData: BackgroundBarChartRodData(
+                          show: true,
+                          toY: (peakTimes.map((p) => p.orderCount ?? 0).fold<int>(0, (a, b) => a > b ? a : b)).toDouble(),
+                          color: isDark ? Colors.white.withOpacity(0.04) : AppColors.borderLight,
+                        ),
                       ),
                     ],
                   );
@@ -407,24 +479,26 @@ class _AdminAnalyticsScreenState extends ConsumerState<AdminAnalyticsScreen> {
 }
 
 class _Badge extends StatelessWidget {
+  final BuildContext parentContext;
   final String text;
   final double size;
   final Color borderColor;
 
-  const _Badge(this.text, {required this.size, required this.borderColor});
+  const _Badge(this.parentContext, this.text, {required this.size, required this.borderColor});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(parentContext);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: borderColor.withOpacity(0.5), width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
+            color: Colors.black.withOpacity(theme.brightness == Brightness.dark ? 0.2 : 0.08),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -433,9 +507,9 @@ class _Badge extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: AppTextStyles.label.copyWith(
-          fontSize: 8,
-          color: AppColors.white,
+        style: theme.textTheme.bodySmall?.copyWith(
+          fontSize: 10,
+          color: theme.textTheme.bodyLarge?.color,
           fontWeight: FontWeight.bold,
         ),
       ),
